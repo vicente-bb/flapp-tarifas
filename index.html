@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flapp — Tarifas Couriers</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f3; color: #1a1a1a; min-height: 100vh; }
+header { background: #fff; border-bottom: 1px solid #e5e5e5; padding: 0 2rem; display: flex; align-items: center; gap: 12px; height: 60px; }
+.logo { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+.logo span { color: #4f46e5; }
+.subtitle { font-size: 13px; color: #888; margin-left: 4px; }
+main { max-width: 98vw; margin: 2.5rem auto; padding: 0 1.5rem; }
+h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+.desc { font-size: 14px; color: #666; margin-bottom: 2rem; }
+.country-tabs { display: flex; gap: 4px; border-bottom: 1px solid #e5e5e5; margin-bottom: 1.5rem; }
+.ctab { padding: 10px 22px; font-size: 14px; color: #888; cursor: pointer; background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.ctab.active { color: #1a1a1a; font-weight: 600; border-bottom: 2px solid #4f46e5; }
+.ctab:hover:not(.active) { color: #1a1a1a; }
+.panel { display: none; } .panel.active { display: block; }
+.layout { display: flex; align-items: flex-start; gap: 16px; }
+.sidebar { width: 210px; flex-shrink: 0; background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; overflow: hidden; }
+.nav-section { border-bottom: 1px solid #f0f0f0; } .nav-section:last-child { border-bottom: none; }
+.nav-section-label { padding: 10px 16px 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #aaa; }
+.nav-item { padding: 7px 16px 7px 24px; font-size: 13px; color: #666; }
+.nav-sub { padding: 6px 16px 6px 36px; font-size: 12px; color: #888; cursor: pointer; transition: background 0.12s; }
+.nav-sub:hover { background: #f5f5f3; color: #1a1a1a; }
+.nav-sub.active { background: #ede9fe; color: #4f46e5; font-weight: 600; }
+.nav-sub2 { padding: 6px 16px 6px 48px; font-size: 12px; color: #999; cursor: pointer; transition: background 0.12s; }
+.nav-sub2:hover { background: #f5f5f3; color: #1a1a1a; }
+.nav-sub2.active { background: #ede9fe; color: #4f46e5; font-weight: 600; }
+.content { flex: 1; min-width: 0; }
+.metrics-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.metric-card { background: #fff; border: 1px solid #e5e5e5; border-radius: 10px; padding: 14px 18px; }
+.metric-label { font-size: 11px; color: #aaa; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.metric-value { font-size: 22px; font-weight: 600; color: #1a1a1a; }
+.table-card { background: #fff; border-radius: 12px; border: 1px solid #e5e5e5; overflow: hidden; margin-bottom: 16px; }
+.table-header { padding: 16px 20px 12px; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.table-title { font-size: 14px; font-weight: 600; }
+.badge { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: #ede9fe; color: #4f46e5; font-weight: 500; }
+.tier-note { background: #f0f4ff; border-radius: 8px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: #3730a3; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th { padding: 10px 12px; text-align: center; font-weight: 600; font-size: 11px; color: #fff; background: #4f46e5; border-bottom: 1px solid #4338ca; white-space: nowrap; text-transform: uppercase; letter-spacing: 0.04em; }
+thead th:first-child { text-align: left; padding-left: 16px; }
+tbody tr { border-bottom: 1px solid #f5f5f5; } tbody tr:last-child { border-bottom: none; } tbody tr:hover { background: #fafafa; }
+tbody td { padding: 8px 12px; text-align: center; color: #444; }
+tbody td:first-child { text-align: left; color: #666; font-size: 12px; font-weight: 500; padding-left: 16px; }
+td.cheapest { background: #ede9fe; font-weight: 600; color: #3730a3; }
+.pill { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; color: #fff; white-space: nowrap; }
+.pill-red { background: #dc2626; } .pill-yellow { background: #d97706; } .pill-green { background: #16a34a; }
+.pill-metric { font-size: 16px; padding: 4px 14px; }
+.na { color: #ccc; } .empty { text-align: center; color: #bbb; padding: 2.5rem !important; }
+.matrix-wrap { overflow-x: auto; position: relative; }
+.matrix-wrap table { font-size: 12px; border-collapse: separate; border-spacing: 0; }
+.matrix-wrap thead th { padding: 8px 12px; font-size: 10px; border-bottom: 1px solid #4338ca; }
+.matrix-wrap thead th.sticky-col { position: sticky; left: 0; z-index: 3; background: #4f46e5; }
+.matrix-wrap thead th.sticky-col2 { position: sticky; left: 90px; z-index: 3; background: #4f46e5; border-right: 2px solid #4338ca; }
+.matrix-wrap tbody td { padding: 7px 10px; vertical-align: middle; border-bottom: 1px solid #f0f0f0; }
+.matrix-wrap tbody tr:last-child td { border-bottom: none; }
+.matrix-wrap tbody tr.zone-last-sub td { border-bottom: 2px solid #e8e8e8; }
+.sticky-col { position: sticky; left: 0; z-index: 2; background: #fafafa; white-space: nowrap; }
+.sticky-col2 { position: sticky; left: 90px; z-index: 2; background: #fafafa; white-space: nowrap; border-right: 2px solid #e8e8e8; }
+.cell-inner { display: flex; flex-direction: column; border-left: 1px solid #f5f5f5; }
+.cell-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; border-bottom: 1px solid #f8f8f8; gap: 6px; font-size: 11px; }
+.cell-row:last-child { border-bottom: none; }
+.cell-type { font-size: 10px; color: #aaa; white-space: nowrap; min-width: 72px; }
+.cell-val { color: #444; min-width: 48px; text-align: right; }
+.scales-card { background: #fff; border-radius: 12px; border: 1px solid #e5e5e5; overflow: hidden; }
+.scales-header { padding: 16px 20px 12px; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.var-banner { background: #f6fef9; border-radius: 8px; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.var-banner span { font-size: 12px; color: #666; } .var-banner strong { font-size: 14px; color: #16a34a; font-weight: 700; }
+.total-row td { font-weight: 600; color: #1a1a1a; background: #fafafa; border-top: 1px solid #e5e5e5; }
+.notes { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+.notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.notes-col-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #aaa; margin-bottom: 8px; }
+.note-card { background: #fff; border-radius: 10px; border: 1px solid #e5e5e5; padding: 14px 18px; margin-bottom: 12px; }
+.note-card:last-child { margin-bottom: 0; }
+.note-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #aaa; margin-bottom: 8px; }
+.note-card ul { padding-left: 16px; display: flex; flex-direction: column; gap: 5px; }
+.note-card li { font-size: 13px; color: #444; line-height: 1.5; }
+.note-card a { color: #4f46e5; text-decoration: underline; }
+.empty-col { background: #fff; border-radius: 10px; border: 1px solid #e5e5e5; padding: 14px 18px; font-size: 13px; color: #bbb; }
+input[type=number] { width: 88px; padding: 4px 6px; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 12px; text-align: right; }
+.btn-sm { padding: 4px 10px; font-size: 12px; border: 1px solid #e0e0e0; border-radius: 6px; background: #fff; cursor: pointer; color: #444; }
+.btn-sm:hover { background: #f5f5f3; }
+.btn-add { border-color: #4f46e5; color: #4f46e5; }
+.btn-del { border-color: #dc2626; color: #dc2626; }
+.edited-badge { font-size: 10px; padding: 2px 7px; border-radius: 20px; background: #fef3c7; color: #92400e; font-weight: 600; margin-left: 8px; }
+footer { text-align: center; padding: 3rem 0 2rem; font-size: 12px; color: #bbb; }
+</style>
+</head>
+<body>
+<header><div class="logo">flapp<span>.</span></div><span class="subtitle">Tarifas de couriers</span></header>
+<main>
+  <h1>Tarifas por courier y distancia</h1>
+  <p class="desc">Precios por tramo de distancia según país, tipo de despacho y vehículo. Actualizado 2025.</p>
+  <div class="country-tabs">
+    <button class="ctab active" onclick="showCountry('cl',this)">🇨🇱 Chile</button>
+    <button class="ctab" onclick="showCountry('pe',this)">🇵🇪 Perú</button>
+    <button class="ctab" onclick="showCountry('mx',this)">🇲🇽 México</button>
+  </div>
+  <div id="cl" class="panel active"></div>
+  <div id="pe" class="panel"></div>
+  <div id="mx" class="panel"></div>
+</main>
+<footer>Flapp · Tarifas internas de couriers</footer>
+<script>
+var IVA = {cl:1.19, pe:1.17, mx:1.16};
+var ZONES = ['Norte Ext','Norte G','Norte','Centro','RM','Sur 1','Sur 2','Sur 2 Ext'];
+var kmLabels = ['0 – 1 km','1 – 2 km','2 – 3 km','3 – 4 km','4 – 5 km','5 – 6 km','6 – 7 km','7 – 8 km','8 – 9 km','9 – 10 km','10 – 11 km','11 – 12 km','12 – 13 km','13 – 14 km','14 – 15 km','15 – 16 km','16 – 17 km','17 – 18 km','18 – 19 km','19 – 20 km','20 – 21 km'];
+var STEP = 2385;
+var N27 = Array(27).fill(300);
+
+// Updated scales for Alas, Blue Express, Blue Express 2-step
+var SHARED_BE_SCALES = [3490,4490,4990,5990,6990,7990,8990,9990,10990,11990,12990,13990,14990,15990,16990,17990,18990,19990,20990];
+var SHARED_BE_MOF    = [349,449,499,599,699,799,899,999,1099,1199,1299,1399,1499,1599,1699,1799,1899,1999,2099];
+
+var SHARED_PB_SCALES = [2990,3990,4990,5990,6990,7990,10990];
+var SHARED_PB_MOF    = [299,200,499,599,699,799,1000];
+var BCS = [2490,2990,3100,3990,4990,5990,6990,7990,8990,9990,10990,11990,12990,13990,14990,15990,16990,17990,18990,19990,20990,21990,22990,23990,24990,25990,26990,27990,28990];
+var nS = BCS.length;
+
+var TIER_NOTES = {
+  t1:'Para clientes con entre 0 y 400 pedidos Same Day al mes',
+  t2:'Para clientes con entre 401 y 1000 pedidos Same Day al mes',
+  t3:'Para clientes con entre 1001 y 2500 pedidos Same Day al mes',
+  t4:'Para clientes con entre 2501 y 5000 pedidos Same Day al mes',
+  t5:'Para clientes con más de 5000 pedidos Same Day al mes'
+};
+
+var FAZT_ZERO = ['V Región'];
+var FAZT_DESTS = [
+  {comuna:'Región Metropolitana',cost:2916},
+  {comuna:'Colina y Padre Hurtado',cost:4106},
+  {comuna:'V Región',cost:3570}
+];
+var FAZT_NON_ZERO = FAZT_DESTS.filter(function(d){return FAZT_ZERO.indexOf(d.comuna)===-1;});
+var DEFAULT_SUPS = {'Región Metropolitana':98,'Colina y Padre Hurtado':2,'V Región':0};
+
+function pillClass(mg){return mg<=5?'pill-red':mg<=15?'pill-yellow':'pill-green';}
+function mgPill(mg){if(mg===null||mg===undefined)return'<span class="na">—</span>';return'<span class="pill '+pillClass(mg)+'">'+mg.toFixed(1)+'%</span>';}
+function mgPillMetric(mg){if(mg===null||mg===undefined)return'—';return'<span class="pill pill-metric '+pillClass(mg)+'">'+mg.toFixed(1)+'%</span>';}
+
+function buildAlasMatrix(){
+  var mb={'Norte Ext':[3990,4390,5990],'Norte G':[3990,4390,4990],'Norte':[3990,4390,4990],'Centro':[3990,4190,4790],'RM':[3990,4190,4790],'Sur 1':[3990,4190,4790],'Sur 2':[3990,4390,4990],'Sur 2 Ext':[3990,4990,5990]};
+  var rm={'Norte Ext':[7490,7990,10490],'Norte G':[6690,7190,7890],'Norte':[5890,6390,7090],'Centro':[4690,5090,5590],'RM':[3290,3990,4390],'Sur 1':[4790,5290,5890],'Sur 2':[5090,5790,6690],'Sur 2 Ext':[10490,11490,14490]};
+  var fu={'Norte Ext':[9490,9990,12490],'Norte G':[8690,9190,9890],'Norte':[7890,8390,9090],'Centro':[6690,7090,7590],'RM':[4990,5990,6990],'Sur 1':[6790,7290,7890],'Sur 2':[7090,7790,8690],'Sur 2 Ext':[12490,13490,16490]};
+  var m={};
+  ZONES.forEach(function(o){m[o]={};ZONES.forEach(function(d){var v=o==='RM'?rm[d]:o===d?mb[o]:fu[d];m[o][d]={urbano:v[0],sub1:v[1],sub2:v[2]};});});
+  return m;
+}
+
+function buildAlasMatrixHighValue(){
+  var mb={'Norte Ext':[3990,4390,5990],'Norte G':[3990,4390,4990],'Norte':[3990,4390,4990],'Centro':[3990,4190,4790],'RM':[3990,4190,4790],'Sur 1':[3990,4190,4790],'Sur 2':[3990,4390,4990],'Sur 2 Ext':[3990,4990,5990]};
+  var rm={'Norte Ext':[8184,8684,11184],'Norte G':[7784,8284,8984],'Norte':[6884,7384,8084],'Centro':[5984,6384,6884],'RM':[4784,5984,6784],'Sur 1':[6084,6584,7184],'Sur 2':[6384,7084,7984],'Sur 2 Ext':[11084,12084,15084]};
+  var fu={'Norte Ext':[9490,9990,12490],'Norte G':[8690,9190,9890],'Norte':[7890,8390,9090],'Centro':[6690,7090,7590],'RM':[4990,5990,6990],'Sur 1':[6790,7290,7890],'Sur 2':[7090,7790,8690],'Sur 2 Ext':[12490,13490,16490]};
+  var m={};
+  ZONES.forEach(function(o){m[o]={};ZONES.forEach(function(d){var v=o==='RM'?rm[d]:o===d?mb[o]:fu[d];m[o][d]={urbano:v[0],sub1:v[1],sub2:v[2]};});});
+  return m;
+}
+function buildAlasMatrixMusse(){
+  // Musse rm: tarifas courier distintas para origen RM
+  var mb={'Norte Ext':[3990,4390,5990],'Norte G':[3990,4390,4990],'Norte':[3990,4390,4990],'Centro':[3990,4190,4790],'RM':[3990,4190,4790],'Sur 1':[3990,4190,4790],'Sur 2':[3990,4390,4990],'Sur 2 Ext':[3990,4990,5990]};
+  var rm={'Norte Ext':[6490,6990,8490],'Norte G':[5690,6190,6890],'Norte':[5490,5990,6690],'Centro':[4490,4890,5390],'RM':[3090,3890,4490],'Sur 1':[4390,4890,5490],'Sur 2':[4790,5490,6390],'Sur 2 Ext':[7990,8990,9990]};
+  var fu={'Norte Ext':[9490,9990,12490],'Norte G':[8690,9190,9890],'Norte':[7890,8390,9090],'Centro':[6690,7090,7590],'RM':[4990,5990,6990],'Sur 1':[6790,7290,7890],'Sur 2':[7090,7790,8690],'Sur 2 Ext':[12490,13490,16490]};
+  var m={};
+  ZONES.forEach(function(o){m[o]={};ZONES.forEach(function(d){var v=o==='RM'?rm[d]:o===d?mb[o]:fu[d];m[o][d]={urbano:v[0],sub1:v[1],sub2:v[2]};});});
+  return m;
+}
+
+function makeConfig(){
+  return {
+    cl:{
+      currency:'CLP', couriers:['Uber Direct','Pedidos Ya'],
+      express:{
+        scales:[3490,4490,5490,6490,7490,8490,9490,10490,11490,12490],
+        messageFee:100,
+        minOpsFeesByCourier:{'Uber Direct':Array(10).fill(300),'Pedidos Ya':Array(10).fill(300)},
+        supuestos:{'2w':[7,7,7,7,5,5,5,5,4,3,2,2,1,1,1,1,1,1,1,1,null],'4w':[3,3,3,3,3,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,null]},
+        '2w':[[2830,2889],[2956,2889],[3090,2889],[3091,2889],[3927,3889],[3985,3889],[4088,3889],[4090,3889],[4840,4889],[4949,4889],[4950,4889],[4951,4889],[6980,null],[7303,null],[7403,null],[7986,null],[8006,null],[8049,null],[8061,null],[8131,null],[8163,null]],
+        '4w':[[3548],[4059],[4568],[5078],[5589],[6302],[6886],[7277],[7690],[8091],[8175],[8661],[9142],[9523],[9986],[10294],[10676],[11042],[11393],[11765],[11810]]
+      },
+      courier:{
+        messageFee:0,
+        courierScaleConfig:{
+          alas:         {label:'Alas',               scales:SHARED_BE_SCALES.slice(), minOpsFees:SHARED_BE_MOF.slice()},
+          blueexpress:  {label:'Blue Express',        scales:SHARED_BE_SCALES.slice(), minOpsFees:SHARED_BE_MOF.slice()},
+          blueexpress2s:{label:'Blue Express 2-step', scales:SHARED_BE_SCALES.slice(), minOpsFees:SHARED_BE_MOF.slice()},
+          puntosblue:   {label:'Puntos Blue',         scales:SHARED_PB_SCALES.slice(), minOpsFees:SHARED_PB_MOF.slice()},
+          puntosblue2s: {label:'Puntos Blue 2-step',  scales:SHARED_PB_SCALES.slice(), minOpsFees:SHARED_PB_MOF.slice()},
+          fazt:{label:'Fazt',tiers:{
+            t1:{scales:[3990,4990,5990], minOpsFees:[700,700,700]},
+            t2:{scales:[3690,4690],     minOpsFees:[500,500]},
+            t3:{scales:[3490,4490],     minOpsFees:[300,300]},
+            t4:{scales:[3290,4490],     minOpsFees:[200,200]},
+            t5:{scales:[2990,3990,4390],minOpsFees:[100,100,100]}
+          }}
+        },
+        providers:{
+          alas:{label:'Alas',type:'matrix',scaleKey:'alas',matrix:buildAlasMatrix(),musseMatrix:buildAlasMatrixMusse(),hvMatrix:buildAlasMatrixHighValue()},
+          blueexpress:{label:'Blue Express',type:'bluexp2',label1:'Blue Express',label2:'Puntos Blue',scaleKey1:'blueexpress',scaleKey2:'puntosblue',
+            rates:{'0-3':{misma:3071,distinta:4913},'3-15':{misma:4299,distinta:7369}},
+            rates2step:{'0-3':{misma:2457,distinta:4299},'3-15':{misma:3685,distinta:6755}}},
+          blueexpress2:{label:'Blue Express 2-step',type:'bluexp2',label1:'Blue Express 2-step',label2:'Puntos Blue 2-step',scaleKey1:'blueexpress2s',scaleKey2:'puntosblue2s',
+            rates:{'0-3':{misma:3071+STEP,distinta:4913+STEP},'3-15':{misma:4299+STEP,distinta:7369+STEP}},
+            rates2step:{'0-3':{misma:2457+STEP,distinta:4299+STEP},'3-15':{misma:3685+STEP,distinta:6755+STEP}}},
+          fazt:{label:'Fazt',type:'fazt',scaleKey:'fazt',destinations:FAZT_DESTS}
+        }
+      }
+    },
+    pe:{currency:'PEN',couriers:['Pedidos Ya'],express:{scales:[],messageFee:null,minOpsFeesByCourier:{},supuestos:{'2w':Array(21).fill(null),'4w':Array(21).fill(null)},'2w':[[7.5],[7.5],[7.5],[9.1],[10.7],[12.3],[13.9],[15.5],[17.1],[18.7]],'4w':null},courier:{messageFee:null,courierScaleConfig:{},providers:{}}},
+    mx:{currency:'MXN',couriers:['Uber Direct','Rappi Cargo'],express:{scales:[],messageFee:null,minOpsFeesByCourier:{},supuestos:{'2w':Array(21).fill(null),'4w':Array(21).fill(null)},'2w':[[67,null],[71,null],[74,null],[79,null],[84,null],[88,null],[93,null],[97,null],[106,null],[114,null],[122,null],[130,null],[138,null],[146,null],[154,null]],'4w':null},courier:{messageFee:null,courierScaleConfig:{},providers:{}}}
+  };
+}
+
+var BASE_CONFIG = makeConfig();
+var editState = {cl:{},pe:{},mx:{}};
+var CONFIG_FLAGS = {alas:false,'alas-extra':true,blueexpress:true,blueexpress2s:true,puntosblue:true,puntosblue2s:true,fazt:true};
+function toggleConfigFlag(key){CONFIG_FLAGS[key]=!CONFIG_FLAGS[key];renderPanel('cl');renderPanel('pe');renderPanel('mx');}
+function cfgToggleHtml(key,label){
+  var on=CONFIG_FLAGS[key];
+  return'<div style="display:flex;align-items:center;gap:8px;margin-left:auto;">'
+    +'<span style="font-size:11px;color:'+(on?'#4f46e5':'#aaa')+';font-weight:'+(on?'600':'400')+'">'+(on?'Activo':'Inactivo')+'</span>'
+    +'<button onclick="toggleConfigFlag(\''+key+'\')" style="position:relative;width:36px;height:20px;border-radius:10px;border:none;cursor:pointer;background:'+(on?'#4f46e5':'#d1d5db')+';transition:background .2s;padding:0;flex-shrink:0;">'
+    +'<span style="position:absolute;top:2px;left:'+(on?'18px':'2px')+';width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s;display:block;"></span>'
+    +'</button></div>';
+}
+
+// ── VOLUME DATA ──────────────────────────────────────────────────────────────
+var VOLUME_TOTAL = 44276;
+var VOLUME = {
+  express_2w_ud: {"11 – 12 km": 947, "7 – 8 km": 1642, "14 – 15 km": 250, "1 – 2 km": 1877, "13 – 14 km": 457, "2 – 3 km": 2506, "4 – 5 km": 2174, "3 – 4 km": 2424, "5 – 6 km": 1960, "12 – 13 km": 720, "8 – 9 km": 1494, "0 – 1 km": 701, "6 – 7 km": 1791, "9 – 10 km": 1247, "10 – 11 km": 1171, "15 – 16 km": 154, "17 – 18 km": 63, "20 – 21 km": 64, "16 – 17 km": 109, "19 – 20 km": 32, "18 – 19 km": 49},
+  express_2w_py: {"4 – 5 km": 1369, "9 – 10 km": 208, "3 – 4 km": 2486, "0 – 1 km": 190, "1 – 2 km": 963, "2 – 3 km": 1926, "5 – 6 km": 1259, "6 – 7 km": 1186, "7 – 8 km": 1042, "8 – 9 km": 228, "11 – 12 km": 7, "10 – 11 km": 30},
+  express_4w:    {"4 – 5 km": 200, "16 – 17 km": 129, "5 – 6 km": 190, "2 – 3 km": 217, "3 – 4 km": 230, "8 – 9 km": 133, "1 – 2 km": 134, "6 – 7 km": 162, "9 – 10 km": 114, "15 – 16 km": 161, "10 – 11 km": 105, "17 – 18 km": 79, "13 – 14 km": 179, "14 – 15 km": 181, "18 – 19 km": 63, "7 – 8 km": 159, "20 – 21 km": 99, "12 – 13 km": 124, "0 – 1 km": 51, "11 – 12 km": 108, "19 – 20 km": 45},
+  alas_normal:   {"RM": {"RM": 911, "Sur 1": 308, "Sur 2 Ext": 10, "Sur 2": 155, "Centro": 118, "Norte G": 32, "Norte Ext": 13, "Norte": 60}, "Centro": {"RM": 99, "Sur 2": 15, "Norte G": 3, "Norte": 12, "Centro": 41, "Sur 1": 26, "Norte Ext": 1}},
+  alas_musse:    {},
+  blue:          {"Metropolitana de Santiago": {"Maule": {"3-15": 152, "0-3": 36}, "Metropolitana de Santiago": {"0-3": 1165, "3-15": 622}, "Antofagasta": {"3-15": 118, "0-3": 30}, "Biobío": {"3-15": 286, "0-3": 54}, "Arica y Parinacota": {"3-15": 27, "0-3": 3}, "Valparaíso": {"3-15": 362, "0-3": 53}, "Tarapacá": {"3-15": 56, "0-3": 8}, "Araucanía": {"3-15": 153, "0-3": 28}, "Los Ríos": {"3-15": 51, "0-3": 13}, "Atacama": {"3-15": 48, "0-3": 7}, "Coquimbo": {"3-15": 142, "0-3": 26}, "O'Higgins": {"3-15": 174, "0-3": 25}, "Los Lagos": {"3-15": 160, "0-3": 30}, "Ñuble": {"3-15": 71, "0-3": 10}, "Aysén": {"0-3": 5, "3-15": 20}, "Magallanes": {"3-15": 12, "0-3": 2}}, "Araucanía": {"Maule": {"3-15": 6}, "Valparaíso": {"3-15": 10}, "Metropolitana de Santiago": {"3-15": 35}, "Biobío": {"3-15": 11}, "Los Lagos": {"3-15": 5}, "O'Higgins": {"3-15": 7}, "Araucanía": {"0-3": 19, "3-15": 1}, "Los Ríos": {"3-15": 4, "0-3": 1}, "Atacama": {"3-15": 2}, "Ñuble": {"3-15": 2}, "Coquimbo": {"3-15": 1}, "Antofagasta": {"3-15": 1}}, "Biobío": {"Metropolitana de Santiago": {"3-15": 15}, "Coquimbo": {"3-15": 4}, "Maule": {"3-15": 7}, "Valparaíso": {"3-15": 18}, "Ñuble": {"3-15": 4, "0-3": 1}, "Los Lagos": {"3-15": 13}, "Los Ríos": {"3-15": 9}, "Araucanía": {"3-15": 9}, "Biobío": {"0-3": 9, "3-15": 6}, "Antofagasta": {"3-15": 4}, "Tarapacá": {"3-15": 1}, "Magallanes": {"3-15": 3}, "Atacama": {"3-15": 1}, "O'Higgins": {"3-15": 4}, "Aysén": {"3-15": 1}}, "Maule": {"O'Higgins": {"3-15": 6}, "Metropolitana de Santiago": {"3-15": 38}, "Magallanes": {"3-15": 1}, "Valparaíso": {"3-15": 17}, "Biobío": {"3-15": 11}, "Araucanía": {"3-15": 3}, "Maule": {"3-15": 4}, "Coquimbo": {"3-15": 6}, "Ñuble": {"3-15": 2}, "Los Lagos": {"3-15": 4}, "Tarapacá": {"3-15": 1}, "Antofagasta": {"3-15": 3}, "Arica y Parinacota": {"3-15": 1}, "Los Ríos": {"3-15": 1}}, "Valparaíso": {"Antofagasta": {"3-15": 1}, "Metropolitana de Santiago": {"3-15": 2}}},
+  blue2s:        {"Metropolitana de Santiago": {"Los Lagos": {"3-15": 44, "0-3": 2}, "Metropolitana de Santiago": {"0-3": 217, "3-15": 239}, "Antofagasta": {"3-15": 29, "0-3": 4}, "Ñuble": {"3-15": 19, "0-3": 1}, "Araucanía": {"3-15": 28, "0-3": 2}, "Aysén": {"3-15": 3}, "O'Higgins": {"3-15": 32, "0-3": 4}, "Maule": {"3-15": 36, "0-3": 2}, "Coquimbo": {"3-15": 28, "0-3": 8}, "Valparaíso": {"3-15": 63, "0-3": 11}, "Los Ríos": {"0-3": 1, "3-15": 15}, "Biobío": {"3-15": 63, "0-3": 9}, "Atacama": {"3-15": 9}, "Tarapacá": {"0-3": 2, "3-15": 13}, "Arica y Parinacota": {"3-15": 13, "0-3": 1}, "Magallanes": {"3-15": 3}}, "Antofagasta": {"O'Higgins": {"3-15": 5}, "Coquimbo": {"3-15": 2}, "Biobío": {"3-15": 5}, "Metropolitana de Santiago": {"3-15": 11}, "Tarapacá": {"3-15": 2}, "Arica y Parinacota": {"3-15": 5}, "Los Lagos": {"3-15": 4}, "Antofagasta": {"3-15": 4, "0-3": 6}, "Magallanes": {"3-15": 1}, "Ñuble": {"3-15": 1}, "Valparaíso": {"3-15": 1}}, "Biobío": {"Metropolitana de Santiago": {"3-15": 77, "0-3": 1}, "Los Lagos": {"3-15": 15}, "Antofagasta": {"3-15": 6}, "Maule": {"3-15": 12}, "Araucanía": {"3-15": 15}, "Coquimbo": {"3-15": 7}, "Los Ríos": {"3-15": 4}, "Aysén": {"3-15": 1}, "Atacama": {"3-15": 3}, "Tarapacá": {"3-15": 3}, "Biobío": {"0-3": 26, "3-15": 14}, "O'Higgins": {"3-15": 8}, "Ñuble": {"3-15": 6}, "Magallanes": {"3-15": 1}, "Valparaíso": {"3-15": 6}, "Arica y Parinacota": {"3-15": 2}}, "Maule": {"Ñuble": {"3-15": 6}, "Biobío": {"3-15": 23}, "O'Higgins": {"3-15": 8}, "Valparaíso": {"3-15": 10}, "Maule": {"0-3": 8}, "Metropolitana de Santiago": {"3-15": 20}, "Los Ríos": {"3-15": 4}, "Coquimbo": {"3-15": 5}, "Los Lagos": {"3-15": 7}, "Araucanía": {"3-15": 2}, "Tarapacá": {"3-15": 1}, "Arica y Parinacota": {"3-15": 1}, "Antofagasta": {"3-15": 1}}, "Araucanía": {"Araucanía": {"0-3": 7, "3-15": 4}, "Antofagasta": {"3-15": 3}, "O'Higgins": {"3-15": 2}, "Metropolitana de Santiago": {"3-15": 9}, "Arica y Parinacota": {"3-15": 2}, "Los Lagos": {"3-15": 3}, "Coquimbo": {"3-15": 2}, "Biobío": {"3-15": 3}, "Valparaíso": {"3-15": 2}, "Atacama": {"3-15": 1}, "Los Ríos": {"0-3": 1}}, "Valparaíso": {"Valparaíso": {"3-15": 12, "0-3": 10}, "Araucanía": {"3-15": 6}, "Coquimbo": {"3-15": 6}, "Metropolitana de Santiago": {"3-15": 23, "0-3": 5}, "Biobío": {"3-15": 11}, "Maule": {"3-15": 3}, "Ñuble": {"3-15": 5}, "O'Higgins": {"3-15": 3}, "Los Ríos": {"3-15": 5}, "Arica y Parinacota": {"3-15": 1}, "Tarapacá": {"3-15": 2}, "Atacama": {"3-15": 3}, "Los Lagos": {"3-15": 4}, "Antofagasta": {"3-15": 1}}, "Los Ríos": {"Valparaíso": {"3-15": 13}, "Araucanía": {"3-15": 11}, "Metropolitana de Santiago": {"3-15": 50}, "Ñuble": {"3-15": 4}, "Maule": {"3-15": 9}, "Coquimbo": {"3-15": 4}, "Biobío": {"3-15": 16}, "O'Higgins": {"3-15": 5}, "Los Lagos": {"3-15": 7}, "Atacama": {"3-15": 1}, "Tarapacá": {"3-15": 1}, "Aysén": {"3-15": 1}, "Antofagasta": {"3-15": 2}, "Los Ríos": {"0-3": 1}}, "Los Lagos": {"Biobío": {"3-15": 5}, "Los Ríos": {"3-15": 3}, "Valparaíso": {"3-15": 4}, "Maule": {"3-15": 5}, "Los Lagos": {"0-3": 1, "3-15": 1}, "Metropolitana de Santiago": {"3-15": 18}, "Araucanía": {"3-15": 3}, "Magallanes": {"3-15": 1}, "O'Higgins": {"3-15": 2}, "Atacama": {"3-15": 1}, "Aysén": {"3-15": 1}}, "O'Higgins": {"Coquimbo": {"3-15": 1}, "Metropolitana de Santiago": {"3-15": 14}, "Biobío": {"3-15": 3}, "O'Higgins": {"0-3": 3}, "Los Lagos": {"3-15": 2}, "Valparaíso": {"3-15": 1}, "Maule": {"3-15": 1}}, "Coquimbo": {"Antofagasta": {"3-15": 1}, "Coquimbo": {"0-3": 2}, "Los Lagos": {"3-15": 2}, "Metropolitana de Santiago": {"3-15": 5}, "Biobío": {"3-15": 2}, "Arica y Parinacota": {"3-15": 2}, "Valparaíso": {"3-15": 1}}, "Ñuble": {"Metropolitana de Santiago": {"3-15": 16, "0-3": 1}, "Biobío": {"3-15": 10}, "O'Higgins": {"3-15": 9}, "Coquimbo": {"3-15": 1}, "Araucanía": {"3-15": 5}, "Ñuble": {"0-3": 3, "3-15": 1}, "Maule": {"3-15": 1}, "Valparaíso": {"3-15": 8}, "Los Lagos": {"3-15": 2}}},
+  puntos_blue:   {"Metropolitana de Santiago": {"Metropolitana de Santiago": {"0-3": 186, "3-15": 1}, "Valparaíso": {"3-15": 24, "0-3": 3}, "Atacama": {"3-15": 7}, "Araucanía": {"3-15": 20}, "Antofagasta": {"3-15": 14}, "Los Lagos": {"3-15": 13}, "Magallanes": {"3-15": 6}, "Los Ríos": {"3-15": 9, "0-3": 2}, "Maule": {"3-15": 8, "0-3": 1}, "O'Higgins": {"3-15": 16, "0-3": 2}, "Biobío": {"3-15": 13}, "Tarapacá": {"3-15": 9}, "Coquimbo": {"3-15": 3, "0-3": 1}, "Ñuble": {"3-15": 4}, "Arica y Parinacota": {"3-15": 5}, "Aysén": {"3-15": 4}}, "Valparaíso": {"Metropolitana de Santiago": {"3-15": 1}, "Tarapacá": {"3-15": 2}}},
+  puntos_blue2s: {"Metropolitana de Santiago": {"Metropolitana de Santiago": {"0-3": 7}, "Ñuble": {"3-15": 1}}},
+  fazt_t1:       {"Región Metropolitana": 552, "V Región": 48}
+};
+
+// View mode: 'tarifas' or 'volumen'
+var VIEW_MODE = 'tarifas';
+function setViewMode(m){VIEW_MODE=m;renderPanel('cl');renderPanel('pe');renderPanel('mx');}
+
+function viewToggleHtml(){
+  return'<div style="display:inline-flex;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden;margin-bottom:16px;">'
+    +['tarifas','volumen'].map(function(m){
+      var active=VIEW_MODE===m;
+      var label=m==='tarifas'?'💰 Tarifas':'📦 Volumen';
+      return'<button onclick="setViewMode(\''+m+'\')" style="padding:6px 18px;font-size:12px;font-weight:'+(active?'600':'400')+';border:none;cursor:pointer;background:'+(active?'#4f46e5':'#fff')+';color:'+(active?'#fff':'#666')+';transition:all .15s">'+label+'</button>';
+    }).join('')+'</div>';
+}
+
+function fmtVol(n,showPct){
+  if(!n)return'<span style="color:#ddd">—</span>';
+  var pct=(n/VOLUME_TOTAL*100).toFixed(1)+'%';
+  return'<span style="font-weight:600;color:#1a1a1a">'+n+'</span>'+(showPct?'<br><span style="font-size:10px;color:#888">'+pct+'</span>':'');
+}
+
+function getExpressScales(c){return editState[c].expressScales||BASE_CONFIG[c].express.scales.slice();}
+function getExpressMinOpsFees(c){
+  if(editState[c].expressMinOpsFees)return editState[c].expressMinOpsFees;
+  var base=BASE_CONFIG[c].express.minOpsFeesByCourier,copy={};
+  Object.keys(base).forEach(function(k){copy[k]=base[k].slice();});return copy;
+}
+function getCourierScaleConfig(c){
+  if(editState[c].courierScaleConfig)return editState[c].courierScaleConfig;
+  var base=BASE_CONFIG[c].courier.courierScaleConfig,copy={};
+  Object.keys(base).forEach(function(ck){
+    var b=base[ck];
+    if(b.tiers){copy[ck]={label:b.label,tiers:{}};Object.keys(b.tiers).forEach(function(t){copy[ck].tiers[t]={scales:b.tiers[t].scales.slice(),minOpsFees:b.tiers[t].minOpsFees.slice()};});}
+    else copy[ck]={label:b.label,scales:b.scales.slice(),minOpsFees:b.minOpsFees.slice()};
+  });return copy;
+}
+function getFaztSupuestos(c){
+  if(editState[c].faztSupuestos)return editState[c].faztSupuestos;
+  var sup={};FAZT_DESTS.forEach(function(d){sup[d.comuna]=DEFAULT_SUPS[d.comuna]||0;});return sup;
+}
+function saveExpressScales(c,v){editState[c].expressScales=v;}
+function saveExpressMinOpsFees(c,v){editState[c].expressMinOpsFees=v;}
+function saveCourierScaleConfig(c,v){editState[c].courierScaleConfig=v;}
+function saveFaztSupuestos(c,v){editState[c].faztSupuestos=v;}
+function isExpEdited(c){return !!(editState[c].expressScales||editState[c].expressMinOpsFees);}
+function isCourierEdited(c){return !!editState[c].courierScaleConfig;}
+
+var state = {
+  cl:{section:'tarifas',dispatch:'express',vehicle:'2w',config:null,courierProvider:'alas',faztView:'t1',courierScaleKey:null,configTier:'t1',clientType:'normal',blueView:'blue'},
+  pe:{section:'tarifas',dispatch:'express',vehicle:'2w',config:null,courierProvider:null,faztView:'t1',courierScaleKey:null,configTier:'t1',clientType:'normal',blueView:'blue'},
+  mx:{section:'tarifas',dispatch:'express',vehicle:'2w',config:null,courierProvider:null,faztView:'t1',courierScaleKey:null,configTier:'t1',clientType:'normal',blueView:'blue'}
+};
+
+function fmt(v,cur){if(v===null||v===undefined)return'<span class="na">—</span>';if(cur==='CLP')return'$'+Math.round(v).toLocaleString('es-CL');return'$'+v.toFixed(2);}
+function fmtPct(v){if(v===null||v===undefined)return'<span class="na">—</span>';return v.toFixed(1)+'%';}
+function calcClientRate(scales,minArr,msgFee,cost){
+  if(!scales||!scales.length)return[null,null];
+  var eff=cost+(msgFee||0);
+  for(var i=0;i<scales.length;i++){var s=scales[i],m=minArr?(minArr[i]||0):0;if(s>=eff&&(s-eff)>=m)return[s,s-eff];}
+  return[eff,0];
+}
+function calcAlasRate(scales,minArr,msgFee,cost,extraMin){
+  if(!scales||!scales.length)return[null,null];
+  var eff=cost+(msgFee||0)+(extraMin||0);
+  for(var i=0;i<scales.length;i++){var s=scales[i],m=minArr?(minArr[i]||0):0;if(s>=eff&&(s-eff)>=m)return[s,s-eff];}
+  return[eff,0];
+}
+function cellVals(scales,minArr,msgFee,iva,cost){
+  if(!cost)return{c:'—',cl:'—',ops:'—',mg:null};
+  var r=calcClientRate(scales,minArr,msgFee,cost);
+  if(r[0]===null)return{c:fmt(cost,'CLP'),cl:'—',ops:'—',mg:null};
+  return{c:fmt(cost,'CLP'),cl:fmt(r[0],'CLP'),ops:fmt(r[1]/iva,'CLP'),mg:cost>0?r[1]/cost*100:0};
+}
+function metricsHtml(label,opsAvg,mgAvg,cur){
+  return'<div class="metrics-row"><div class="metric-card"><div class="metric-label">Ops Fee Neto Promedio · '+label+'</div><div class="metric-value">'+fmt(opsAvg,cur)+'</div></div><div class="metric-card"><div class="metric-label">% Margen Neto Promedio · '+label+'</div><div class="metric-value">'+mgPillMetric(mgAvg)+'</div></div></div>';
+}
+function getScaleData(c,sk,tier){
+  var cfg=getCourierScaleConfig(c)[sk];if(!cfg)return{scales:[],minOpsFees:[]};
+  return cfg.tiers?cfg.tiers[tier||'t1']:cfg;
+}
+
+function noteCard(title,items){
+  var h='<div class="note-card">';
+  if(title)h+='<div class="note-title">'+title+'</div>';
+  h+='<ul>'+items.map(function(i){return'<li>'+i+'</li>';}).join('')+'</ul></div>';
+  return h;
+}
+function notesLayout(general,flapp,cliente){
+  var h='<div class="notes">';
+  general.forEach(function(n){h+=n;});
+  h+='<div class="notes-grid">';
+  h+='<div><div class="notes-col-label">Flapp</div>';
+  if(flapp.length){flapp.forEach(function(n){h+=n;});}
+  else h+='<div class="empty-col">Sin comentarios</div>';
+  h+='</div>';
+  h+='<div><div class="notes-col-label">Cliente</div>';
+  if(cliente.length){cliente.forEach(function(n){h+=n;});}
+  else h+='<div class="empty-col">Sin comentarios</div>';
+  h+='</div>';
+  h+='</div></div>';
+  return h;
+}
+
+function buildExpressNotes(c,v){
+  if(c!=='cl')return'';
+  var vol=v==='2w'?['Máximo volumen por pedido para Moto: 82.000 cm³','Máximo peso por pedido para Moto: 11 Kg']:['Máximo volumen por pedido para Auto: 150.000 cm³','Máximo peso por pedido para Auto: 25 Kg'];
+  var general=[noteCard('Límite volumen / peso',vol),noteCard('Límite valor',['Pedidos Ya: máximo $100.000 brutos (sin considerar descuentos)','Uber Direct: máximo $300.000 brutos (sin considerar descuentos)'])];
+  var flapp=[noteCard('Seguro',['Pedidos sobre $100.000 bruto (sin descuento) se agrega un seguro por el 1% + IVA del valor bruto del pedido.','A Uber Direct se le paga el 1% + IVA del valor bruto del pedido (con descuento).','En caso de pérdida, Flapp devuelve el valor neto de los productos (con descuentos).','El cliente tiene 5 días para reportar un problema con un pedido.'])];
+  return notesLayout(general,flapp,[]);
+}
+
+function buildCourierNotes(c,pk){
+  if(c!=='cl')return'';
+  var general,flapp,cliente;
+  if(pk==='alas'){
+    general=[noteCard(null,['En el siguiente link pueden ver el detalle de las comunas por zona: <a href="https://docs.google.com/spreadsheets/d/1wWg2DVoRnlfCD3it0uykS5HtXp2y5Cj_SB6kDjuis_0/edit?gid=1834632789#gid=1834632789" target="_blank">Ver detalle de comunas por zona</a>'])];
+    return notesLayout(general,[],[]);
+  }
+  if(pk==='blueexpress'){
+    general=[noteCard('Límite volumen',['La variable "Kg" del envío está asociada al mayor valor entre el peso físico y peso volumétrico. El peso volumétrico es igual a (largo × ancho × alto) / 4.000.'])];
+    flapp=[noteCard('Seguro',['El valor máximo a enviar es de $1.500.000 bruto.','Tarifas sobre $85.000 pesos tienen un cobro extra del 0,6% + IVA del valor del pedido (sin descuentos) (hay una ganancia por este item).'])];
+    cliente=[noteCard('Seguro',['El valor máximo a enviar es de $1.500.000 bruto.','Tarifas sobre $85.000 pesos tienen un cobro extra del 1% + IVA del valor del pedido.'])];
+    return notesLayout(general,flapp,cliente);
+  }
+  if(pk==='blueexpress2'){
+    general=[noteCard('Límite volumen',['La variable "Kg" del envío está asociada al mayor valor entre el peso físico y peso volumétrico. El peso volumétrico es igual a (largo × ancho × alto) / 4.000.'])];
+    flapp=[
+      noteCard('Cobro Uber',['0 a 1 km: $2.280 bruto','1 a 2 km: $2.385 bruto','Para la tabla se tomó el valor de 1 a 2 km para ser pesimistas, revisando la data ocurre en un 50% de los casos aproximadamente.']),
+      noteCard('Seguro',['El valor máximo a enviar es de $300.000 bruto (sin descuentos) (límite de Uber).','Tarifas sobre $85.000 pesos tienen un cobro extra del 0,6% + IVA del valor del pedido (sin considerar descuentos) (esto es lo que Blue Express nos cobra)','Tarifas sobre $100.000 pesos tienen un cobro extra del 1,6% + IVA del valor del pedido (sin considerar descuentos) (esto es el seguro de Uber + el seguro de Blue)'])
+    ];
+    cliente=[noteCard('Seguro',['El valor máximo a enviar es de $300.000 bruto.','Pedidos entre $300.000 y $1.500.000 entraran como 1-step, en estos casos el cliente tiene que llevar el pedido a un Punto Blue.','Tarifas sobre $85.000 pesos tienen un cobro extra del 1% + IVA del valor del pedido.','Tarifas sobre $100.000 pesos tienen un cobro extra del 2% + IVA del valor del pedido.'])];
+    return notesLayout(general,flapp,cliente);
+  }
+  if(pk==='fazt'){
+    general=[
+      noteCard('Horario',['Envíos Same Day RM con horario de corte a las 12:00 hrs.']),
+      noteCard('Volumen',['Dimensiones Máximas: 40x40x40 o 20 Kgs.','Paquetes que excedan estas medidas se sumará $2.000 + IVA a la tarifa respectiva.','Para retiros menores a 10 encomiendas, se aplica un cargo adicional de $4.000 + IVA. A partir de 10 encomiendas o más, el retiro es gratuito.']),
+      noteCard('Comunas Región Metropolitana',['Cerrillos, Cerro Navia, Conchalí, El Bosque, Estación Central, Huechuraba, Independencia, La Cisterna, La Florida, La Granja, La Pintana, La Reina, Las Condes, Lo Barnechea, Lo Espejo, Lo Prado, Macul, Maipú, Ñuñoa, Pedro Aguirre Cerda, Peñalolén, Providencia, Pudahuel, Puente Alto, Quilicura, Quinta Normal, Recoleta, Renca, San Bernardo, San Joaquín, San Miguel, San Ramón, Santiago, Vitacura']),
+      noteCard('Comunas V Región',['Viña del Mar, Quilpué, Concón, Villa Alemana, Valparaíso'])
+    ];
+    flapp=[noteCard('Seguro',[
+      'El máximo valor a enviar son $350.000 brutos (sin considerar descuentos)',
+      'El máximo valor a reembolsar son $150.000 brutos (considerando descuentos) (se reembolsa el valor neto)',
+      'Para pedidos sobre $100.000 brutos se agrega un seguro del 0.5% + IVA por el pedido (sin considerar descuentos) (esto se muestra en la tarificación al comprador). A Fazt no se le paga nada por pedidos de alto valor, es solo ingreso para Flapp'
+    ])];
+    cliente=[noteCard('Seguro',[
+      'El máximo valor a enviar son $350.000 brutos',
+      'El máximo valor a reembolsar son $150.000 brutos',
+      'Para pedidos sobre $100.000 brutos se agrega un seguro del 0.5% + IVA por el pedido',
+      'El cliente tiene 5 días para reportar un problema con un pedido'
+    ])];
+    return notesLayout(general,flapp,cliente);
+  }
+  return'';
+}
+
+function buildSidebar(c){
+  var s=state[c];
+  var sec=s.section,dis=s.dispatch,cfg=s.config;
+  var cfgExpScales=sec==='config'&&dis==='express'&&cfg==='scales';
+  var cfgExpSup=sec==='config'&&dis==='express'&&cfg==='supuestos';
+  var cfgCourierScales=sec==='config'&&dis==='courier'&&cfg==='scales';
+  var cfgCourierFaztSup=sec==='config'&&dis==='courier'&&cfg==='fazt-supuestos';
+
+  var cfgAlasExtra=sec==='config'&&dis==='courier'&&cfg==='alas-extra';
+  var csc=getCourierScaleConfig(c);
+  var cItems='';
+  var cfgBlueExtra=sec==='config'&&dis==='courier'&&cfg==='blue-extra';
+  Object.keys(csc).forEach(function(ck){
+    var cfg2=csc[ck];
+    var isFazt=!!cfg2.tiers;
+    var isAlas=ck==='alas';
+    var isBlue=['blueexpress','blueexpress2s','puntosblue','puntosblue2s'].indexOf(ck)!==-1;
+    var isThisScaleActive=cfgCourierScales&&s.courierScaleKey===ck;
+    var isThisBlueExtraActive=cfgBlueExtra&&s.courierScaleKey===ck;
+    var isAlasExpanded=isAlas&&(isThisScaleActive||cfgAlasExtra);
+    var isFaztExpanded=isFazt&&(isThisScaleActive||cfgCourierFaztSup);
+    var isBlueExpanded=isBlue&&(isThisScaleActive||isThisBlueExtraActive);
+    var isAlasNavActive=(isAlas&&(isThisScaleActive||cfgAlasExtra));
+    var navAct=(isAlasNavActive||(isBlue&&isBlueExpanded)||(!isAlas&&!isBlue&&isThisScaleActive))?'active':'';
+    var d1=document.createElement('div');
+    d1.className='nav-sub '+navAct;
+    d1.setAttribute('onclick','setCfgCourier("'+c+'","'+ck+'")');
+    d1.textContent=cfg2.label;
+    cItems+=d1.outerHTML;
+    if(isAlasExpanded){
+      var d2=document.createElement('div');
+      d2.className='nav-sub2 '+(isThisScaleActive&&!cfgAlasExtra?'active':'');
+      d2.setAttribute('onclick','setCfgCourier("'+c+'","alas")');
+      d2.textContent='Rate Scales';
+      cItems+=d2.outerHTML;
+      var d3=document.createElement('div');
+      d3.className='nav-sub2 '+(cfgAlasExtra?'active':'');
+      d3.setAttribute('onclick','goTo("'+c+'","config","courier",null,"alas-extra")');
+      d3.textContent='Extra Ops Fee';
+      cItems+=d3.outerHTML;
+    }
+    if(isFaztExpanded){
+      var d4=document.createElement('div');
+      d4.className='nav-sub2 '+(cfgCourierFaztSup?'active':'');
+      d4.setAttribute('onclick','setCfgFaztSup("'+c+'")');
+      d4.textContent='Supuestos';
+      cItems+=d4.outerHTML;
+      ['t1','t2','t3','t4','t5'].forEach(function(t){
+        var d5=document.createElement('div');
+        d5.className='nav-sub2 '+(isThisScaleActive&&s.configTier===t?'active':'');
+        d5.setAttribute('onclick','setConfigTier("'+c+'","'+t+'")');
+        d5.textContent='Tier '+t[1];
+        cItems+=d5.outerHTML;
+      });
+    }
+    if(isBlueExpanded){
+      var dbrs=document.createElement('div');
+      dbrs.className='nav-sub2 '+(isThisScaleActive&&!isThisBlueExtraActive?'active':'');
+      dbrs.setAttribute('onclick','setCfgCourier("'+c+'","'+ck+'")');
+      dbrs.textContent='Rate Scales';
+      cItems+=dbrs.outerHTML;
+      var dbe=document.createElement('div');
+      dbe.className='nav-sub2 '+(isThisBlueExtraActive?'active':'');
+      dbe.setAttribute('onclick','goToBlueExtra("'+c+'","'+ck+'")');
+      dbe.textContent='Extra Ops Fee';
+      cItems+=dbe.outerHTML;
+    }
+  });
+
+  var providers=BASE_CONFIG[c].courier.providers;
+  var provItems='';
+  Object.keys(providers).forEach(function(key){
+    var p=providers[key];
+    var isActive=sec==='tarifas'&&dis==='courier'&&s.courierProvider===key;
+    provItems+='<div class="nav-sub '+(isActive?'active':'')+'" onclick="setTarifasCourier(\''+c+'\',\''+key+'\')">'+p.label+'</div>';
+    if(isActive&&p.type==='bluexp2'){
+      [{v:'blue',l:p.label1},{v:'puntos',l:p.label2}].forEach(function(o){
+        provItems+='<div class="nav-sub2 '+((s.blueView||'blue')===o.v?'active':'')+'" onclick="setBlueView(\''+c+'\',\''+o.v+'\')">'+o.l+'</div>';
+      });
+    }
+    if(isActive&&p.type==='fazt'){
+      ['t1','t2','t3','t4','t5'].forEach(function(t){
+        provItems+='<div class="nav-sub2 '+(s.faztView===t?'active':'')+'" onclick="setFaztView(\''+c+'\',\''+t+'\')">Tier '+t[1]+'</div>';
+      });
+    }
+  });
+
+    var cfgComunas=sec==='config'&&cfg==='comunas';
+  return'<div class="sidebar">'
+    +'<div class="nav-section"><div class="nav-section-label">Configuraciones</div>'
+    +'<div class="nav-item">Express</div>'
+    +'<div class="nav-sub2 '+(cfgExpScales?'active':'')+'" onclick="goTo(\''+c+'\',\'config\',\'express\',null,\'scales\')">Rate Scales</div>'
+    +'<div class="nav-sub2 '+(cfgExpSup?'active':'')+'" onclick="goTo(\''+c+'\',\'config\',\'express\',null,\'supuestos\')">Supuestos</div>'
+    +'<div class="nav-item">Courier</div>'
+    +cItems
+    +'<div class="nav-sub '+(cfgComunas?'active':'')+'" onclick="goToComunas(\''+c+'\')">Comunas</div>'
+    +'</div>'
+    +'<div class="nav-section"><div class="nav-section-label">Tarifas</div>'
+    +'<div class="nav-item">Express</div>'
+    +'<div class="nav-sub2 '+(sec==='tarifas'&&dis==='express'&&s.vehicle==='2w'?'active':'')+'" onclick="goTo(\''+c+'\',\'tarifas\',\'express\',\'2w\',null)">2W — Moto</div>'
+    +'<div class="nav-sub2 '+(sec==='tarifas'&&dis==='express'&&s.vehicle==='4w'?'active':'')+'" onclick="goTo(\''+c+'\',\'tarifas\',\'express\',\'4w\',null)">4W — Auto</div>'
+    +'<div class="nav-item">Courier</div>'
+    +provItems+'</div></div>';
+}
+
+function goTo(c,section,dispatch,vehicle,cfg){
+  var s=state[c];
+  state[c]={section:section,dispatch:dispatch,vehicle:vehicle||s.vehicle,config:cfg,courierProvider:s.courierProvider,faztView:s.faztView,courierScaleKey:s.courierScaleKey,configTier:s.configTier,clientType:s.clientType||'normal',blueView:s.blueView||'blue'};
+  renderPanel(c);
+}
+function setCfgCourier(c,ck){
+  var s=state[c];
+  state[c]={section:'config',dispatch:'courier',vehicle:s.vehicle,config:'scales',courierProvider:s.courierProvider,faztView:s.faztView,courierScaleKey:ck,configTier:s.configTier,clientType:s.clientType||'normal',blueView:s.blueView||'blue'};
+  renderPanel(c);
+}
+function setCfgFaztSup(c){
+  var s=state[c];
+  state[c]={section:'config',dispatch:'courier',vehicle:s.vehicle,config:'fazt-supuestos',courierProvider:s.courierProvider,faztView:s.faztView,courierScaleKey:'fazt',configTier:s.configTier,clientType:s.clientType||'normal',blueView:s.blueView||'blue'};
+  renderPanel(c);
+}
+function setConfigTier(c,t){
+  var s=state[c];
+  state[c]={section:'config',dispatch:'courier',vehicle:s.vehicle,config:'scales',courierProvider:s.courierProvider,faztView:s.faztView,courierScaleKey:'fazt',configTier:t,clientType:s.clientType||'normal',blueView:s.blueView||'blue'};
+  renderPanel(c);
+}
+function setTarifasCourier(c,key){
+  var s=state[c];
+  state[c]={section:'tarifas',dispatch:'courier',vehicle:s.vehicle,config:null,courierProvider:key,faztView:s.faztView||'t1',courierScaleKey:null,configTier:s.configTier,clientType:s.clientType||'normal',blueView:s.blueView||'blue'};
+  renderPanel(c);
+}
+function setBlueView(c,view){
+  var s=state[c];
+  state[c]={section:s.section,dispatch:s.dispatch,vehicle:s.vehicle,config:s.config,courierProvider:s.courierProvider,faztView:s.faztView,courierScaleKey:s.courierScaleKey,configTier:s.configTier,clientType:s.clientType||'normal',blueView:view};
+  renderPanel(c);
+}
+function setFaztView(c,view){
+  var s=state[c];
+  state[c]={section:s.section,dispatch:s.dispatch,vehicle:s.vehicle,config:s.config,courierProvider:s.courierProvider,faztView:view,courierScaleKey:s.courierScaleKey,configTier:s.configTier,clientType:s.clientType||'normal',blueView:s.blueView||'blue'};
+  renderPanel(c);
+}
+
+function goToComunas(c){
+  var s=state[c];
+  state[c]={section:'config',dispatch:'comunas',vehicle:s.vehicle,config:'comunas',courierProvider:s.courierProvider,faztView:s.faztView,courierScaleKey:s.courierScaleKey,configTier:s.configTier,clientType:s.clientType||'normal',blueView:s.blueView||'blue'};
+  renderPanel(c);
+}
+function goToBlueExtra(c,ck){
+  var s=state[c];
+  state[c]={section:'config',dispatch:'courier',vehicle:s.vehicle,config:'blue-extra',courierProvider:s.courierProvider,faztView:s.faztView,courierScaleKey:ck,configTier:s.configTier,clientType:s.clientType||'normal',blueView:s.blueView||'blue'};
+  renderPanel(c);
+}
+
+function buildExpressScalesContent(c){
+  var cfg=BASE_CONFIG[c].express,cur=BASE_CONFIG[c].currency,cLabel={cl:'Chile',pe:'Perú',mx:'México'}[c];
+  var scales=getExpressScales(c),minObj=getExpressMinOpsFees(c),cNames=Object.keys(cfg.minOpsFeesByCourier||{}),edited=isExpEdited(c);
+  var msgB=cfg.messageFee!==null?'<div class="var-banner" style="margin-bottom:16px;"><span>Message Fee</span><strong>'+fmt(cfg.messageFee,cur)+'</strong></div>':'';
+  if(!scales.length)return'<div style="display:flex;flex-direction:column;gap:12px;">'+msgB+'<div class="scales-card"><div class="scales-header"><span class="table-title">'+cLabel+' · Rate Scales · Express</span><span class="badge">'+cur+'</span></div><div style="padding:2rem;text-align:center;color:#bbb;font-size:13px;">Rate scales por agregar</div></div></div>';
+  var thead='<tr><th>Escala</th><th>Tarifa</th>'+cNames.map(function(n){return'<th>Min Ops · '+n+'</th>';}).join('')+'<th></th></tr>';
+  var tbody=scales.map(function(sv,i){return'<tr><td>'+(i+1)+'</td><td>'+fmt(sv,cur)+'</td>'+cNames.map(function(n){return'<td><input type="number" value="'+((minObj[n]||[])[i]||0)+'" min="0" step="100" onchange="updateExpMOF(\''+c+'\',\''+n+'\','+i+',this.value)"></td>';}).join('')+'<td><button class="btn-sm btn-del" onclick="delExpScale(\''+c+'\','+i+')">−</button></td></tr>';}).join('');
+  var addRow='<tr><td colspan="'+(2+cNames.length)+'" style="padding:8px 12px;"><div style="display:flex;gap:8px;align-items:center;"><input type="number" id="nesc-'+c+'" placeholder="Tarifa nueva" style="width:130px;" step="100"><button class="btn-sm btn-add" onclick="addExpScale(\''+c+'\')">+ Agregar escala</button>'+(edited?'<button class="btn-sm" style="margin-left:auto;" onclick="resetExp(\''+c+'\')">↺ Restaurar original</button>':'')+'</div></td></tr>';
+  return'<div style="display:flex;flex-direction:column;gap:12px;">'+msgB+'<div class="scales-card"><div class="scales-header"><span class="table-title">'+cLabel+' · Rate Scales · Express</span><span class="badge">'+cur+'</span>'+(edited?'<span class="edited-badge">Editado</span>':'')+'</div><div class="table-wrap"><table><thead>'+thead+'</thead><tbody>'+tbody+addRow+'</tbody></table></div></div></div>';
+}
+
+function buildCourierScaleContent(c,ck,tier){
+  var cLabel={cl:'Chile',pe:'Perú',mx:'México'}[c],cur=BASE_CONFIG[c].currency;
+  var cfg=getCourierScaleConfig(c)[ck];if(!cfg)return'';
+  var isFazt=!!cfg.tiers,at=tier||'t1',sd=isFazt?cfg.tiers[at]:cfg,edited=isCourierEdited(c);
+  var tLabel=isFazt?' · Tier '+at[1]:'';
+  var tbody=sd.scales.map(function(sv,i){return'<tr><td>'+(i+1)+'</td><td>'+fmt(sv,cur)+'</td><td><input type="number" value="'+(sd.minOpsFees[i]||0)+'" min="0" step="100" onchange="updateCMOF(\''+c+'\',\''+ck+'\',\''+at+'\','+i+',this.value)"></td><td><button class="btn-sm btn-del" onclick="delCScale(\''+c+'\',\''+ck+'\',\''+at+'\','+i+')">−</button></td></tr>';}).join('');
+  var addRow='<tr><td colspan="3" style="padding:8px 12px;"><div style="display:flex;gap:8px;align-items:center;"><input type="number" id="ncsc-'+c+'-'+ck+'-'+at+'" placeholder="Tarifa nueva" style="width:130px;" step="100"><button class="btn-sm btn-add" onclick="addCScale(\''+c+'\',\''+ck+'\',\''+at+'\')">+ Agregar escala</button>'+(edited?'<button class="btn-sm" style="margin-left:auto;" onclick="resetCourier(\''+c+'\')">↺ Restaurar original</button>':'')+'</div></td></tr>';
+  return'<div class="scales-card"><div class="scales-header"><span class="table-title">'+cLabel+' · Rate Scales · '+cfg.label+tLabel+'</span><span class="badge">'+cur+'</span>'+(edited?'<span class="edited-badge">Editado</span>':'')+cfgToggleHtml(ck,cfg.label)+'</div><div class="table-wrap"><table><thead><tr><th>Escala</th><th>Tarifa</th><th>Min Ops Fee</th><th></th></tr></thead><tbody>'+tbody+addRow+'</tbody></table></div></div>';
+}
+
+function buildAlasExtraOpsContent(c){
+  var cur=BASE_CONFIG[c].currency;
+  var seg=state[c].clientType||'normal';
+  var tbl=seg==='musse'?ALAS_EXTRA_OPS_MUSSE:seg==='hv'?ALAS_EXTRA_OPS_HV:ALAS_EXTRA_OPS;
+  var subTypes=['urbano','sub1','sub2'],subLabels=['Urb','Sub1','Sub2'];
+  var segTabs='<div style="display:flex;gap:4px;margin-bottom:12px;padding:0 20px;">'
+    +[{k:'normal',l:'Normal'},{k:'musse',l:'Musse'},{k:'hv',l:'High Value'}].map(function(s){
+      var active=seg===s.k;
+      return'<button onclick="setClientType(\''+c+'\',\''+s.k+'\')" style="padding:5px 16px;font-size:12px;border-radius:20px;border:1px solid '+(active?'#4f46e5':'#e0e0e0')+';background:'+(active?'#ede9fe':'#fff')+';color:'+(active?'#4f46e5':'#555')+';cursor:pointer;font-weight:'+(active?'600':'400')+'">'+s.l+'</button>';
+    }).join('')+'</div>';
+  var thead='<tr>'
+    +'<th style="text-align:left;padding:8px 16px;min-width:90px;">Origen \\ Destino</th>'
+    +ZONES.map(function(z){return'<th colspan="3" style="white-space:nowrap;text-align:center;">'+z+'</th>';}).join('')
+    +'</tr>'
+    +'<tr><th></th>'
+    +ZONES.map(function(){return subLabels.map(function(l){return'<th style="font-size:10px;font-weight:500;color:#aaa;padding:4px 6px;text-align:center;">'+l+'</th>';}).join('');}).join('')
+    +'</tr>';
+  var tbody=ZONES.map(function(o){
+    var row='<tr><td style="font-weight:600;color:#444;padding:8px 16px;white-space:nowrap;background:#fafafa;">'+o+'</td>';
+    ZONES.forEach(function(d){
+      var cell=(tbl[o]&&tbl[o][d])||{urbano:0,sub1:0,sub2:0};
+      subTypes.forEach(function(t){
+        var inp=document.createElement('input');
+        inp.type='number';
+        inp.setAttribute('value',String(cell[t]||0));
+        inp.min='0';
+        inp.step='100';
+        inp.style.cssText='width:64px;';
+        inp.setAttribute('onblur','updateAlasExtraOpsFor("'+seg+'","'+o+'","'+d+'","'+t+'",this.value)');
+        row+='<td style="padding:3px 4px;text-align:center;">'+inp.outerHTML+'</td>';
+      });
+    });
+    return row+'</tr>';
+  }).join('');
+  return'<div class="scales-card"><div class="scales-header">'
+    +'<span class="table-title">Chile · Alas · Extra Ops Fee</span>'
+    +'<span class="badge">'+cur+'</span>'
+    +'<span style="font-size:12px;color:#888;margin-left:8px;">Min adicional por combinación origen–destino y categoría</span>'
+    +cfgToggleHtml('alas-extra','Extra Ops Fee')
+    +'</div>'+segTabs+'<div class="table-wrap"><table><thead>'+thead+'</thead><tbody>'+tbody+'</tbody></table></div></div>';
+}
+
+function updateAlasExtraOps(o,d,t,v){
+  if(!ALAS_EXTRA_OPS[o])ALAS_EXTRA_OPS[o]={};
+  if(!ALAS_EXTRA_OPS[o][d])ALAS_EXTRA_OPS[o][d]={urbano:0,sub1:0,sub2:0};
+  ALAS_EXTRA_OPS[o][d][t]=parseInt(v)||0;
+}
+
+function buildSupuestosContent(c){
+  var sup=BASE_CONFIG[c].express.supuestos,cLabel={cl:'Chile',pe:'Perú',mx:'México'}[c];
+  var t2=0,t4=0;
+  var tbody=kmLabels.map(function(lbl,i){var v2=sup['2w'][i],v4=sup['4w'][i];if(v2!==null)t2+=v2;if(v4!==null)t4+=v4;return'<tr><td>'+lbl+'</td><td>'+fmtPct(v2)+'</td><td>'+fmtPct(v4)+'</td></tr>';}).join('');
+  var hasAny=sup['2w'].some(function(v){return v!==null;})||sup['4w'].some(function(v){return v!==null;});
+  var tot=hasAny?'<tr class="total-row"><td>Total</td><td>'+(t2>0?t2.toFixed(1)+'%':'<span class="na">—</span>')+'</td><td>'+(t4>0?t4.toFixed(1)+'%':'<span class="na">—</span>')+'</td></tr>':'';
+  return'<div class="table-card"><div class="table-header"><span class="table-title">'+cLabel+' · Supuestos · Express</span><span class="badge">% pedidos</span></div><div class="table-wrap"><table><thead><tr><th>Distancia</th><th>2W — Moto</th><th>4W — Auto</th></tr></thead><tbody>'+tbody+tot+'</tbody></table></div></div>';
+}
+
+function buildFaztSupuestosContent(c){
+  var cLabel={cl:'Chile',pe:'Perú',mx:'México'}[c],sup=getFaztSupuestos(c);
+  var total=0;FAZT_DESTS.forEach(function(d){total+=(sup[d.comuna]||0);});
+  var tbody=FAZT_DESTS.map(function(d){return'<tr><td>'+d.comuna+'</td><td><input type="number" value="'+(sup[d.comuna]||0).toFixed(4)+'" min="0" max="100" step="0.0001" style="width:110px;" onchange="updateFaztSup(\''+c+'\',\''+d.comuna+'\',this.value)"></td></tr>';}).join('');
+  var tc=Math.abs(total-100)<0.01?'#16a34a':'#dc2626';
+  var tot='<tr class="total-row"><td>Total</td><td style="color:'+tc+';font-weight:600;">'+total.toFixed(2)+'%</td></tr>';
+  return'<div class="table-card"><div class="table-header"><span class="table-title">'+cLabel+' · Fazt · Supuestos</span><span class="badge">% pedidos</span></div><div class="table-wrap"><table><thead><tr><th>Destino</th><th>% Pedidos</th></tr></thead><tbody>'+tbody+tot+'</tbody></table></div></div>';
+}
+
+function buildExpressTable(c,vehicle){
+  var cfg=BASE_CONFIG[c].express,cur=BASE_CONFIG[c].currency,iva=IVA[c];
+  var allCouriers=BASE_CONFIG[c].couriers,cLabel={cl:'Chile',pe:'Perú',mx:'México'}[c];
+  var couriers=vehicle==='4w'?allCouriers.filter(function(n){return n!=='Pedidos Ya';}):allCouriers;
+  var courierIdxMap=couriers.map(function(n){return allCouriers.indexOf(n);});
+  var vLabel=vehicle==='2w'?'Moto (2W)':'Auto (4W)';
+  var scales=getExpressScales(c),minObj=getExpressMinOpsFees(c),hasScales=scales.length>0;
+  if(!cfg[vehicle])return'<div class="table-card"><div class="table-header"><span class="table-title">'+cLabel+' · Express · '+vLabel+'</span><span class="badge">'+cur+'</span></div><div class="table-wrap"><table><thead><tr><th>Distancia</th></tr></thead><tbody><tr><td class="empty">Tarifas por agregar</td></tr></tbody></table></div></div>';
+
+  if(vehicle==='2w'&&hasScales){
+    var udIdx=allCouriers.indexOf('Uber Direct'),pyIdx=allCouriers.indexOf('Pedidos Ya');
+    var hasUD=udIdx!==-1,hasPY=pyIdx!==-1;
+    if(VIEW_MODE==='volumen'){
+      var theadV='<tr><th>Distancia</th>'+(hasUD?'<th>Uber Direct</th>':'')+(hasPY?'<th>Pedidos Ya</th>':'')+'</tr>';
+      var tbodyV=cfg['2w'].map(function(vals,i){var km=kmLabels[i];var row='<tr><td>'+km+'</td>';if(hasUD)row+='<td style="text-align:center;">'+fmtVol(VOLUME.express_2w_ud[km]||0,true)+'</td>';if(hasPY)row+='<td style="text-align:center;">'+fmtVol(VOLUME.express_2w_py[km]||0,true)+'</td>';return row+'</tr>';}).join('');
+      return viewToggleHtml()+'<div class="table-card"><div class="table-header"><span class="table-title">'+cLabel+' · Express · '+vLabel+'</span><span class="badge">Pedidos</span></div><div class="table-wrap"><table><thead>'+theadV+'</thead><tbody>'+tbodyV+'</tbody></table></div></div>'+buildExpressNotes(c,vehicle);
+    }
+    var wOps=0,wMg=0,totW=0;
+    cfg['2w'].forEach(function(vals,i){
+      var km=kmLabels[i];
+      var candidates=[];
+      if(hasUD&&vals[udIdx]!=null)candidates.push({v:vals[udIdx],name:'Uber Direct'});
+      if(hasPY&&vals[pyIdx]!=null)candidates.push({v:vals[pyIdx],name:'Pedidos Ya'});
+      if(!candidates.length)return;
+      var co=candidates.reduce(function(a,b){return a.v<=b.v?a:b;});
+      var r=calcClientRate(scales,minObj[co.name]||[],cfg.messageFee,co.v);
+      if(r[1]===null)return;
+      var volUD=VOLUME.express_2w_ud[km]||0,volPY=VOLUME.express_2w_py[km]||0;
+      var w=co.name==='Uber Direct'?volUD:volPY;
+      if(w===0){var pct=cfg.supuestos['2w'][i];if(!pct)return;w=pct;}
+      wOps+=(r[1]/iva)*w;wMg+=(r[1]/co.v*100)*w;totW+=w;
+    });
+    var mHtml=totW?metricsHtml(vLabel,wOps/totW,wMg/totW,cur):'';
+    var thead='<tr><th>Distancia</th>'+(hasUD?'<th>Uber Direct</th><th>Ops Fee UD</th><th>% Margen UD</th>':'')+(hasPY?'<th>Pedidos Ya</th><th>Ops Fee PeYa</th><th>% Margen PeYa</th>':'')+'<th>Tarifa Cliente</th></tr>';
+    var tbody=cfg['2w'].map(function(vals,i){
+      var km=kmLabels[i];
+      var vUD=hasUD&&vals[udIdx]!=null?vals[udIdx]:null;
+      var vPY=hasPY&&vals[pyIdx]!=null?vals[pyIdx]:null;
+      var candidates=[];
+      if(vUD!==null)candidates.push({v:vUD,name:'Uber Direct'});
+      if(vPY!==null)candidates.push({v:vPY,name:'Pedidos Ya'});
+      var co=candidates.length?candidates.reduce(function(a,b){return a.v<=b.v?a:b;}):null;
+      function courierCells(cost,name){
+        if(cost===null)return'<td><span class="na">—</span></td><td><span class="na">—</span></td><td><span class="na">—</span></td>';
+        var isCheapest=co&&cost===co.v&&name===co.name;
+        var r=calcClientRate(scales,minObj[name]||[],cfg.messageFee,cost);
+        return'<td'+(isCheapest?' class="cheapest"':'')+'>'+fmt(cost,cur)+'</td><td>'+(r[1]!==null?fmt(r[1]/iva,cur):'<span class="na">—</span>')+'</td><td>'+(r[1]!==null?mgPill(r[1]/cost*100):'<span class="na">—</span>')+'</td>';
+      }
+      var clienteCell='<td><span class="na">—</span></td>';
+      if(co){var rc=calcClientRate(scales,minObj[co.name]||[],cfg.messageFee,co.v);clienteCell='<td>'+fmt(rc[0],cur)+'</td>';}
+      return'<tr><td>'+km+'</td>'+(hasUD?courierCells(vUD,'Uber Direct'):'')+(hasPY?courierCells(vPY,'Pedidos Ya'):'')+clienteCell+'</tr>';
+    }).join('');
+    return viewToggleHtml()+mHtml+'<div class="table-card"><div class="table-header"><span class="table-title">'+cLabel+' · Express · '+vLabel+'</span><span class="badge">'+cur+'</span></div><div class="table-wrap"><table><thead>'+thead+'</thead><tbody>'+tbody+'</tbody></table></div></div>'+buildExpressNotes(c,vehicle);
+  }
+
+  // 4W / no-scales fallback
+  var wOps2=0,wMg2=0,totW2=0;
+  cfg[vehicle].forEach(function(vals,i){
+    var km=kmLabels[i],volUD=vehicle==='4w'?(VOLUME.express_4w[km]||0):(VOLUME.express_2w_ud[km]||0),volPY=vehicle==='4w'?0:(VOLUME.express_2w_py[km]||0);
+    var valid=courierIdxMap.map(function(ci){var v=vals[ci];return v!=null?{v:v,ci:ci}:null;}).filter(Boolean);if(!valid.length)return;
+    var co=valid.reduce(function(a,b){return a.v<=b.v?a:b;});
+    var r=calcClientRate(scales,minObj[allCouriers[co.ci]]||[],cfg.messageFee,co.v);if(r[1]===null)return;
+    var courierName=allCouriers[co.ci],w=courierName==='Uber Direct'?volUD:courierName==='Pedidos Ya'?volPY:0;
+    if(w===0){var pct=cfg.supuestos[vehicle][i];if(!pct)return;w=pct;}
+    wOps2+=(r[1]/iva)*w;wMg2+=(r[1]/co.v*100)*w;totW2+=w;
+  });
+  var mHtml2=(hasScales&&totW2)?metricsHtml(vLabel,wOps2/totW2,wMg2/totW2,cur):'';
+  var thead2='<tr><th>Distancia</th>'+couriers.map(function(n){return'<th>'+n+'</th>';}).join('');
+  if(hasScales)thead2+='<th>Tarifa cliente</th><th>Ops Fee (Neto)</th><th>% Margen</th>';
+  thead2+='</tr>';
+  var tbody2=cfg[vehicle].map(function(vals,i){
+    var valid=courierIdxMap.map(function(ci){var v=vals[ci];return v!=null?{v:v,ci:ci}:null;}).filter(Boolean);
+    var co=valid.length?valid.reduce(function(a,b){return a.v<=b.v?a:b;}):null;
+    var km=kmLabels[i];
+    if(VIEW_MODE==='volumen'){
+      var volUD=vehicle==='4w'?(VOLUME.express_4w[km]||0):(VOLUME.express_2w_ud[km]||0),volPY=vehicle==='4w'?0:(VOLUME.express_2w_py[km]||0);
+      var row='<tr><td>'+km+'</td>';couriers.forEach(function(n){row+='<td style="text-align:center;">'+fmtVol(n==='Uber Direct'?volUD:volPY,true)+'</td>';});
+      if(hasScales)row+='<td colspan="3" style="text-align:center;color:#bbb;font-size:11px;">—</td>';
+      return row+'</tr>';
+    }
+    var row='<tr><td>'+km+'</td>';
+    courierIdxMap.forEach(function(ci){var v=vals[ci];row+='<td'+(co&&v!=null&&v===co.v&&ci===co.ci?' class="cheapest"':'')+'>'+fmt(v,cur)+'</td>';});
+    if(hasScales){if(co){var r=calcClientRate(scales,minObj[allCouriers[co.ci]]||[],cfg.messageFee,co.v);row+='<td>'+fmt(r[0],cur)+'</td><td>'+fmt(r[1]!=null?r[1]/iva:null,cur)+'</td><td>'+mgPill(r[1]!=null?r[1]/co.v*100:null)+'</td>';}else row+='<td><span class="na">—</span></td><td><span class="na">—</span></td><td><span class="na">—</span></td>';}
+    return row+'</tr>';
+  }).join('');
+  return viewToggleHtml()+mHtml2+'<div class="table-card"><div class="table-header"><span class="table-title">'+cLabel+' · Express · '+vLabel+'</span><span class="badge">'+(VIEW_MODE==='volumen'?'Pedidos':cur)+'</span></div><div class="table-wrap"><table><thead>'+thead2+'</thead><tbody>'+tbody2+'</tbody></table></div></div>'+buildExpressNotes(c,vehicle);
+}
+
+
+var BLUE_REGIONS = ['Arica y Parinacota','Tarapac\u00e1','Antofagasta','Atacama','Coquimbo','Valpara\u00edso','Metropolitana de Santiago',"O'Higgins",'Maule','\u00d1uble','Biob\u00edo','Araucan\u00eda','Los R\u00edos','Los Lagos','Ays\u00e9n','Magallanes'];
+var BLUE_ORIGIN = {};
+
+var BLUE_COURIER_KEYS = ['blueexpress','blueexpress2s','puntosblue','puntosblue2s'];
+var BLUE_EXTRA_OPS = (function(){
+  var o={};
+  BLUE_COURIER_KEYS.forEach(function(ck){
+    o[ck]={};
+    BLUE_REGIONS.forEach(function(orig){
+      o[ck][orig]={};
+      BLUE_REGIONS.forEach(function(dest){ o[ck][orig][dest]=0; });
+    });
+  });
+  return o;
+})();
+
+function getBlueExtraOps(ck,orig,dest){
+  var v=BLUE_EXTRA_OPS[ck]&&BLUE_EXTRA_OPS[ck][orig]&&BLUE_EXTRA_OPS[ck][orig][dest];
+  return(typeof v==='number')?v:0;
+}
+function updateBlueExtraOpsIdx(ck,oi,di,v){
+  updateBlueExtraOps(ck,BLUE_REGIONS[oi],BLUE_REGIONS[di],v);
+}
+function updateBlueExtraOps(ck,orig,dest,v){
+  if(!BLUE_EXTRA_OPS[ck])BLUE_EXTRA_OPS[ck]={};
+  if(!BLUE_EXTRA_OPS[ck][orig])BLUE_EXTRA_OPS[ck][orig]={};
+  BLUE_EXTRA_OPS[ck][orig][dest]=parseInt(v)||0;
+  renderPanel('cl');
+}
+
+function setBlueOriginIdx(c,sk,idx){
+  setBlueOrigin(c,sk,BLUE_REGIONS[idx]);
+}
+function setBlueOrigin(c,sk,reg){
+  var key=c+'_'+sk;
+  BLUE_ORIGIN[key]=(BLUE_ORIGIN[key]===reg)?null:reg;
+  renderPanel(c);
+}
+
+function buildBlueExtraOpsContent(c,ck){
+  var cur=BASE_CONFIG[c].currency;
+  var ckLabel={blueexpress:'Blue Express',blueexpress2s:'Blue Express 2-step',puntosblue:'Puntos Blue',puntosblue2s:'Puntos Blue 2-step'}[ck]||ck;
+  var thead='<tr>'
+    +'<th style="text-align:left;padding:8px 16px;min-width:160px;white-space:nowrap;">Origen \\ Destino</th>'
+    +BLUE_REGIONS.map(function(r){return'<th style="text-align:center;white-space:nowrap;font-size:10px;padding:6px 8px;">'+r+'</th>';}).join('')
+    +'</tr>';
+  var tbody=BLUE_REGIONS.map(function(orig){
+    var row='<tr><td style="font-weight:600;color:#444;padding:8px 16px;white-space:nowrap;background:#fafafa;font-size:12px;">'+orig+'</td>';
+    BLUE_REGIONS.forEach(function(dest){
+      var val=getBlueExtraOps(ck,orig,dest);
+      var inp=document.createElement('input');
+      inp.type='number';
+      inp.setAttribute('value',String(val));
+      inp.min='0';inp.step='100';
+      inp.style.cssText='width:72px;';
+      var oi=BLUE_REGIONS.indexOf(orig),di=BLUE_REGIONS.indexOf(dest);
+      inp.setAttribute('onblur','updateBlueExtraOpsIdx("'+ck+'",'+oi+','+di+',this.value)');
+      row+='<td style="padding:3px 4px;text-align:center;">'+inp.outerHTML+'</td>';
+    });
+    return row+'</tr>';
+  }).join('');
+  return'<div class="scales-card"><div class="scales-header">'
+    +'<span class="table-title">Chile \u00b7 '+ckLabel+' \u00b7 Extra Ops Fee</span>'
+    +'<span class="badge">'+cur+'</span>'
+    +'<span style="font-size:12px;color:#888;margin-left:8px;">Min adicional por combinaci\u00f3n origen\u2013destino</span>'
+    +'</div><div class="table-wrap"><table><thead>'+thead+'</thead><tbody>'+tbody+'</tbody></table></div></div>';
+}
+
+function buildBluexpTable(c,rates,tableLabel,sk){
+  var sdRaw=getScaleData(c,sk),sd=CONFIG_FLAGS[sk]?sdRaw:{scales:[],minOpsFees:[]};
+  var msgFee=BASE_CONFIG[c].courier.messageFee||0,iva=IVA[c],cur=BASE_CONFIG[c].currency,cLabel={cl:'Chile',pe:'Perú',mx:'México'}[c];
+  var kgRows=[{label:'0 – 3 kg',key:'0-3'},{label:'3 – 15 kg',key:'3-15'}];
+  var mHtml='';
+
+  // Weighted avg metrics (weighted by volume if available)
+  var isPuntos=sk.indexOf('puntos')!==-1,is2s=sk.indexOf('2s')!==-1;
+  var volSrcKey=isPuntos?(is2s?'puntos_blue2s':'puntos_blue'):is2s?'blue2s':'blue';
+  var volSrc=VOLUME[volSrcKey]||{};
+  var rOps=0,rMg=0,rW=0;
+  BLUE_REGIONS.forEach(function(orig){
+    BLUE_REGIONS.forEach(function(dest){
+      var isSame=orig===dest,xtra=getBlueExtraOps(sk,orig,dest);
+      kgRows.forEach(function(r){
+        var cost=rates[r.key][isSame?'misma':'distinta'];
+        var effMin=(sd.minOpsFees&&sd.minOpsFees.length)?sd.minOpsFees.map(function(m){return m+xtra;}):[];
+        var rc=calcClientRate(sd.scales,effMin,msgFee,cost);
+        var w=(volSrc[orig]&&volSrc[orig][dest]&&volSrc[orig][dest][r.key])||0;
+        if(rc[1]!==null&&w>0){rOps+=rc[1]/iva*w;rMg+=rc[1]/cost*100*w;rW+=w;}
+      });
+    });
+  });
+  // fallback equal weight if no volume
+  if(!rW){
+    BLUE_REGIONS.forEach(function(orig){BLUE_REGIONS.forEach(function(dest){var isSame=orig===dest,xtra=getBlueExtraOps(sk,orig,dest);kgRows.forEach(function(r){var cost=rates[r.key][isSame?'misma':'distinta'];var effMin=(sd.minOpsFees&&sd.minOpsFees.length)?sd.minOpsFees.map(function(m){return m+xtra;}):[];var rc=calcClientRate(sd.scales,effMin,msgFee,cost);if(rc[1]!==null){rOps+=rc[1]/iva;rMg+=rc[1]/cost*100;rW++;}});});});
+  }
+  if(rW)mHtml=metricsHtml(tableLabel,rOps/rW,rMg/rW,cur);
+
+  var originKey=c+'_'+sk,selOrig=BLUE_ORIGIN[originKey]||null,origRegions=selOrig?[selOrig]:BLUE_REGIONS;
+
+  var originSel='<div style="display:flex;align-items:center;gap:6px;padding:12px 16px 0;flex-wrap:wrap;">'
+    +'<span style="font-size:12px;color:#666;font-weight:500;">Origen:</span>'
+    +BLUE_REGIONS.map(function(r,ri){
+      var isActive=r===selOrig;
+      var btn=document.createElement('button');
+      btn.setAttribute('onclick','setBlueOriginIdx(\''+c+'\',\''+sk+'\','+ri+')');
+      btn.style.cssText='padding:4px 12px;font-size:12px;border:1px solid '+(isActive?'#4f46e5':'#e0e0e0')+';border-radius:20px;background:'+(isActive?'#ede9fe':'#fff')+';color:'+(isActive?'#4f46e5':'#555')+';cursor:pointer;font-weight:'+(isActive?'600':'400')+';transition:all .12s;white-space:nowrap;';
+      btn.textContent=r;
+      return btn.outerHTML;
+    }).join('')+'</div>';
+
+  if(VIEW_MODE==='volumen'){
+    var vthead='<tr><th class="sticky-col" style="min-width:160px;">Destino</th>'
+      +origRegions.map(function(o){return'<th colspan="2" style="text-align:center;white-space:nowrap;font-size:11px;">'+o+'</th>';}).join('')+'</tr>'
+      +'<tr><th></th>'+origRegions.map(function(){return'<th style="font-size:10px;font-weight:500;color:#aaa;padding:4px 8px;text-align:center;">0–3 kg</th><th style="font-size:10px;font-weight:500;color:#aaa;padding:4px 8px;text-align:center;">3–15 kg</th>';}).join('')+'</tr>';
+    // Compute total for this specific courier/sk for % calculation
+    var blueTotal=0;
+    BLUE_REGIONS.forEach(function(o){BLUE_REGIONS.forEach(function(d){kgRows.forEach(function(r){blueTotal+=(volSrc[o]&&volSrc[o][d]&&volSrc[o][d][r.key])||0;});});});
+    function fmtBlueVol(n){
+      if(!n)return'<span style="color:#ddd">—</span>';
+      var pct=blueTotal>0?(n/blueTotal*100).toFixed(1)+'%':'';
+      return'<span style="font-weight:600;color:#1a1a1a">'+n+'</span>'+(pct?'<br><span style="font-size:10px;color:#888">'+pct+'</span>':'');
+    }
+    var vtbody=BLUE_REGIONS.map(function(dest,di){
+      var row='<tr'+(di%2===0?' style="background:#fafafa;"':'')+'>';
+      row+='<td class="sticky-col" style="font-weight:600;color:#1a1a1a;background:'+(di%2===0?'#fafafa':'#fff')+';">'+dest+'</td>';
+      origRegions.forEach(function(orig){
+        kgRows.forEach(function(r){
+          var v=(volSrc[orig]&&volSrc[orig][dest]&&volSrc[orig][dest][r.key])||0;
+          row+='<td style="text-align:center;">'+fmtBlueVol(v)+'</td>';
+        });
+      });
+      return row+'</tr>';
+    }).join('');
+    return viewToggleHtml()+mHtml+'<div class="table-card"><div class="table-header"><span class="table-title">'+cLabel+' · Courier · '+tableLabel+'</span><span class="badge">Pedidos</span></div>'+originSel+'<div class="matrix-wrap" style="margin-top:12px;"><table><thead>'+vthead+'</thead><tbody>'+vtbody+'</tbody></table></div></div>';
+  }
+
+  var thead='<tr>'
+    +'<th class="sticky-col" rowspan="2" style="min-width:160px;">Destino</th>'
+    +'<th class="sticky-col2" rowspan="2" style="min-width:70px;">Tramo kg</th>'
+    +origRegions.map(function(o){return'<th colspan="4" style="text-align:center;white-space:nowrap;">'+o+'</th>';}).join('')
+    +'</tr><tr>'
+    +origRegions.map(function(){return'<th>Tarifa courier</th><th>Tarifa cliente</th><th>Ops Fee (Neto)</th><th>% Margen</th>';}).join('')
+    +'</tr>';
+
+  var tbody=BLUE_REGIONS.map(function(dest,di){
+    return kgRows.map(function(r,ri){
+      var row='<tr'+(di%2===0?' style="background:#fafafa;"':'')+'>';
+      if(ri===0)row+='<td class="sticky-col" rowspan="2" style="font-weight:600;color:#1a1a1a;vertical-align:middle;background:'+(di%2===0?'#fafafa':'#fff')+';">'+dest+'</td>';
+      row+='<td class="sticky-col2" style="color:#666;font-size:12px;background:'+(di%2===0?'#fafafa':'#fff')+';">'+r.label+'</td>';
+      origRegions.forEach(function(orig){
+        var isSame=orig===dest,xtra=getBlueExtraOps(sk,orig,dest);
+        var cost=rates[r.key][isSame?'misma':'distinta'];
+        var effMin=(sd.minOpsFees&&sd.minOpsFees.length)?sd.minOpsFees.map(function(m){return m+xtra;}):[];
+        var rc=calcClientRate(sd.scales,effMin,msgFee,cost);
+        var cv={c:fmt(cost,cur),cl:rc[0]!==null?fmt(rc[0],cur):'<span class="na">—</span>',ops:rc[1]!==null?fmt(rc[1]/iva,cur):'<span class="na">—</span>',mg:rc[1]!==null?rc[1]/cost*100:null};
+        row+='<td'+(isSame?' class="cheapest"':'')+'>'+cv.c+'</td><td>'+cv.cl+'</td><td>'+cv.ops+'</td><td>'+mgPill(cv.mg)+'</td>';
+      });
+      return row+'</tr>';
+    }).join('');
+  }).join('');
+
+  return viewToggleHtml()+mHtml
+    +'<div class="table-card">'
+    +'<div class="table-header"><span class="table-title">'+cLabel+' \u00b7 Courier \u00b7 '+tableLabel+'</span><span class="badge">'+cur+'</span></div>'
+    +originSel
+    +'<div class="matrix-wrap" style="margin-top:12px;"><table><thead>'+thead+'</thead><tbody>'+tbody+'</tbody></table></div>'
+    +'</div>';
+}
+
+var ALAS_COMUNAS = {
+  "Norte Ext": {
+    "Urbano": ["<b>Arica y Parinacota</b>: Arica", "<b>Tarapaca</b>: Iquique"],
+    "Suburbano1": ["<b>Tarapaca</b>: Alto Hospicio"],
+    "Suburbano2": ["<b>Tarapaca</b>: Huara, Pica, Pozo Almonte"]
+  },
+  "Norte G": {
+    "Urbano": ["<b>Region de Antofagasta</b>: Antofagasta"],
+    "Suburbano1": ["<b>Region de Antofagasta</b>: Calama"],
+    "Suburbano2": ["<b>Region de Antofagasta</b>: Maria Elena, Mejillones, San Pedro de Atacama, Sierra Gorda, Taltal, Tocopilla"]
+  },
+  "Norte": {
+    "Urbano": ["<b>Region de Atacama</b>: Copiapo", "<b>Region de Coquimbo</b>: Coquimbo, La Serena"],
+    "Suburbano1": ["<b>Region de Atacama</b>: Vallenar", "<b>Region de Coquimbo</b>: Ovalle", "<b>Region de Valparaiso</b>: La Ligua"],
+    "Suburbano2": ["<b>Region de Atacama</b>: Alto del Carmen, Caldera, Chanaral, Diego de Almagro, Freirina, Huasco, Tierra Amarilla", "<b>Region de Coquimbo</b>: Andacollo, Canela, Combarbala, Illapel, La Higuera, Los Vilos, Monte Patria, Paiguano, Punitaqui, Rio Hurtado, Salamanca, Vicuna", "<b>Region de Valparaiso</b>: Cabildo, Papudo, Petorca, Puchuncavi, Quintero, Zapallar"]
+  },
+  "Centro": {
+    "Urbano": ["<b>Region de Valparaiso</b>: Valparaiso, Vina del Mar"],
+    "Suburbano1": ["<b>Region de Valparaiso</b>: Concon, Los Andes, Quillota, Quilpue, San Antonio, San Felipe, Villa Alemana"],
+    "Suburbano2": ["<b>Region de Valparaiso</b>: Algarrobo, Calera, Calle Larga, Cartagena, Casablanca, Catemu, El Quisco, El Tabo, Hijuelas, La Cruz, Limache, Llaillay, Nogales, Olmue, Panquehue, Putaendo, Rinconada, San Esteban, Santa Maria, Santo Domingo", "<b>Region del Libertador Gral. Bernardo OHiggins</b>: Navidad"]
+  },
+  "RM": {
+    "Urbano": ["<b>Region Metropolitana de Santiago</b>: Cerrillos, Cerro Navia, Conchali, El Bosque, Estacion Central, Huechuraba, Independencia, La Cisterna, La Florida, La Granja, La Pintana, La Reina, Las Condes, Lo Barnechea, Lo Espejo, Lo Prado, Macul, Maipu, Nunoa, Pedro Aguirre Cerda, Penalolen, Providencia, Pudahuel, Puente Alto, Quilicura, Quinta Normal, Recoleta, Renca, San Bernardo, San Joaquin, San Miguel, San Ramon, Santiago, Vitacura"],
+    "Suburbano1": ["<b>Region Metropolitana de Santiago</b>: Colina, Lampa, Padre Hurtado"],
+    "Suburbano2": ["<b>Region Metropolitana de Santiago</b>: Alhue, Buin, Calera de Tango, Curacavi, El Monte, Isla de Maipo, Maria Pinto, Melipilla, Paine, Penaflor, Pirque, San Jose de Maipo, San Pedro, Talagante, Tiltil"]
+  },
+  "Sur 1": {
+    "Urbano": ["<b>Region de Nuble</b>: Chillan", "<b>Region del Biobio</b>: Concepcion, San Pedro de la Paz, Talcahuano", "<b>Region del Libertador Gral. Bernardo OHiggins</b>: Rancagua", "<b>Region del Maule</b>: Curico, Talca"],
+    "Suburbano1": ["<b>Region de Nuble</b>: Chillan Viejo, San Carlos", "<b>Region del Biobio</b>: Chiguayante, Coronel, Hualpen, Penco, Tome", "<b>Region del Libertador Gral. Bernardo OHiggins</b>: Machali, Rengo, San Fernando, Santa Cruz", "<b>Region del Maule</b>: Constitucion, Linares, Parral"],
+    "Suburbano2": ["<b>Region de Nuble</b>: Bulnes, Cobquecura, Coelemu, Coihueco, El Carmen, Ninhue, Pemuco, Pinto, Portezuelo, Quillon, Quirihue, Ranquil, San Fabian, San Ignacio, San Nicolas, Treguaco, Yungay, Niquen", "<b>Region del Biobio</b>: Arauco, Canete, Contulmo, Curanilahue, Florida, Hualqui, Lebu, Los alamos, Lota, Santa Juana, Tirua, Tucapel", "<b>Region del Libertador Gral. Bernardo OHiggins</b>: Chepica, Chimbarongo, Codegua, Coinco, Coltauco, Donihue, Graneros, La Estrella, Las Cabras, Litueche, Lolol, Malloa, Marchihue, Mostazal, Nancagua, Olivar, Palmilla, Paredones, Peralillo, Peumo, Pichidegua, Pichilemu, Placilla, Pumanque, Quinta de Tilcoco, Requinoa, San Vicente", "<b>Region del Maule</b>: Cauquenes, Chanco, Colbun, Curepto, Empedrado, Hualane, Licanten, Longavi, Maule, Molina, Pelarco, Pelluhue, Pencahue, Rauco, Retiro, Rio Claro, Romeral, Sagrada Familia, San Clemente, San Javier, San Rafael, Teno, Vichuquen, Villa Alegre, Yerbas Buenas"]
+  },
+  "Sur 2": {
+    "Urbano": ["<b>Region de La Araucania</b>: Temuco", "<b>Region de Los Lagos</b>: Osorno, Puerto Montt, Puerto Varas", "<b>Region de Los Rios</b>: Valdivia", "<b>Region del Biobio</b>: Los angeles"],
+    "Suburbano1": ["<b>Region de La Araucania</b>: Angol, Padre Las Casas, Pucon, Villarrica", "<b>Region de Los Lagos</b>: Frutillar", "<b>Region de Los Rios</b>: Corral, Lanco"],
+    "Suburbano2": ["<b>Region de La Araucania</b>: Carahue, Cholchol, Collipulli, Cunco, Curacautin, Curarrehue, Ercilla, Freire, Galvarino, Gorbea, Lautaro, Loncoche, Lonquimay, Los Sauces, Lumaco, Melipeuco, Nueva Imperial, Perquenco, Pitrufquen, Puren, Renaico, Saavedra, Teodoro Schmidt, Tolten, Traiguen, Victoria, Vilcun", "<b>Region de Los Lagos</b>: Calbuco, Cochamo, Fresia, Hualaihue, Llanquihue, Los Muermos, Maullin, Puerto Octay, Purranque, Puyehue, Rio Negro, San Juan de la Costa, San Pablo", "<b>Region de Los Rios</b>: Futrono, La Union, Lago Ranco, Los Lagos, Mafil, Mariquina, Paillaco, Panguipulli, Rio Bueno", "<b>Region del Biobio</b>: Alto Biobio, Antuco, Cabrero, Laja, Mulchen, Nacimiento, Negrete, Quilaco, Quilleco, San Rosendo, Santa Barbara, Yumbel"]
+  },
+  "Sur 2 Ext": {
+    "Urbano": ["<b>Region Aysen</b>: Coihaique", "<b>Region de Los Lagos (Chiloe)</b>: Castro", "<b>Region de Magallanes</b>: Punta Arenas"],
+    "Suburbano1": ["<b>Region de Los Lagos (Chiloe)</b>: Ancud, Quellon"],
+    "Suburbano2": ["<b>Region Aysen</b>: Aisen, Chile Chico, Cisnes, Cochrane, Futaleufu, Guaitecas, Lago Verde, Palena, Rio Ibanez, Tortel", "<b>Region de Los Lagos</b>: Chaiten", "<b>Region de Los Lagos (Chiloe)</b>: Chonchi, Curaco de Velez, Dalcahue, Puqueldon, Queilen, Quemchi, Quinchao", "<b>Region de Magallanes</b>: Cabo de Hornos, Natales, Porvenir"]
+  }
+};
+
+var ALAS_ORIGIN
+
+var ALAS_ORIGIN = null;
+var ALAS_EXTRA_OPS = (function(){
+  var m={};
+  ZONES.forEach(function(o){m[o]={};ZONES.forEach(function(d){m[o][d]={urbano:0,sub1:0,sub2:0};});});
+  // Origen RM: xtra = tarifa_cliente_deseada - tarifa_courier
+  m['RM']['Norte Ext'] = {urbano:2500, sub1:2000, sub2:2500};
+  m['RM']['Norte G']   = {urbano:2300, sub1:1800, sub2:2100};
+  m['RM']['Norte']     = {urbano:3100, sub1:1600, sub2:1900};
+  m['RM']['Centro']    = {urbano:1300, sub1:1900, sub2:1400};
+  m['RM']['RM']        = {urbano:700,  sub1:1000, sub2:1600};
+  m['RM']['Sur 1']     = {urbano:1200, sub1:1700, sub2:2100};
+  m['RM']['Sur 2']     = {urbano:1900, sub1:1200, sub2:1300};
+  m['RM']['Sur 2 Ext'] = {urbano:2500, sub1:2500, sub2:3500};
+  // Misma zona (origen X = destino X, sin RM)
+  m['Norte Ext']['Norte Ext'] = {urbano:1000, sub1:1600, sub2:2000};
+  m['Norte G']['Norte G']     = {urbano:1000, sub1:1600, sub2:1000};
+  m['Norte']['Norte']         = {urbano:1000, sub1:1600, sub2:1000};
+  m['Centro']['Centro']       = {urbano:1000, sub1:800,  sub2:1200};
+  m['Sur 1']['Sur 1']         = {urbano:1000, sub1:800,  sub2:1200};
+  m['Sur 2']['Sur 2']         = {urbano:1000, sub1:1600, sub2:1000};
+  m['Sur 2 Ext']['Sur 2 Ext'] = {urbano:1000, sub1:1000, sub2:2000};
+  // Zona X → Zona Y distinta (sin origen RM)
+  var fuXtra = {
+    'Norte Ext': {urbano:2500, sub1:2000, sub2:2500},
+    'Norte G':   {urbano:2300, sub1:1800, sub2:2100},
+    'Norte':     {urbano:2100, sub1:1600, sub2:1900},
+    'Centro':    {urbano:1300, sub1:1900, sub2:2400},
+    'RM':        {urbano:1000, sub1:2000, sub2:2000},
+    'Sur 1':     {urbano:2200, sub1:1700, sub2:2100},
+    'Sur 2':     {urbano:1900, sub1:2200, sub2:2300},
+    'Sur 2 Ext': {urbano:2500, sub1:3500, sub2:3500}
+  };
+  ZONES.forEach(function(o){
+    if(o==='RM')return;
+    ZONES.forEach(function(d){
+      if(o===d)return; // misma zona ya cubierta arriba
+      if(!m[o][d]||( m[o][d].urbano===0&&m[o][d].sub1===0&&m[o][d].sub2===0)){
+        m[o][d]=fuXtra[d];
+      }
+    });
+  });
+  return m;
+})();
+
+// Musse: independent extra ops fee table
+var ALAS_EXTRA_OPS_MUSSE = (function(){
+  var m={};
+  ZONES.forEach(function(o){m[o]={};ZONES.forEach(function(d){m[o][d]={urbano:0,sub1:0,sub2:0};});});
+  // Origen RM: extra calculado para que tarifa cliente = misma que Normal
+  m['RM']['Norte Ext'] = {urbano:3500, sub1:3000, sub2:4500};
+  m['RM']['Norte G']   = {urbano:3300, sub1:2800, sub2:3100};
+  m['RM']['Norte']     = {urbano:3500, sub1:2000, sub2:2300};
+  m['RM']['Centro']    = {urbano:1500, sub1:2100, sub2:1600};
+  m['RM']['RM']        = {urbano:900,  sub1:1100, sub2:1500};
+  m['RM']['Sur 1']     = {urbano:1600, sub1:2100, sub2:2500};
+  m['RM']['Sur 2']     = {urbano:2200, sub1:1500, sub2:1600};
+  m['RM']['Sur 2 Ext'] = {urbano:5000, sub1:5000, sub2:8000};
+  return m;
+})();
+
+// High Value: independent extra ops fee table
+var ALAS_EXTRA_OPS_HV = (function(){
+  var m={};
+  ZONES.forEach(function(o){m[o]={};ZONES.forEach(function(d){m[o][d]={urbano:0,sub1:0,sub2:0};});});
+  m['RM']['Norte Ext'] = {urbano:2306, sub1:2306, sub2:2806};
+  m['RM']['Norte G']   = {urbano:2206, sub1:2206, sub2:2506};
+  m['RM']['Norte']     = {urbano:2106, sub1:2106, sub2:2406};
+  m['RM']['Centro']    = {urbano:2006, sub1:1606, sub2:2106};
+  m['RM']['RM']        = {urbano:1706, sub1:1506, sub2:1706};
+  m['RM']['Sur 1']     = {urbano:1906, sub1:1906, sub2:1806};
+  m['RM']['Sur 2']     = {urbano:1606, sub1:1906, sub2:2006};
+  m['RM']['Sur 2 Ext'] = {urbano:2906, sub1:2906, sub2:3406};
+  return m;
+})();
+
+function getAlasExtraOps(c){
+  var ct=state[c].clientType||'normal';
+  return ct==='musse'?ALAS_EXTRA_OPS_MUSSE:ct==='hv'?ALAS_EXTRA_OPS_HV:ALAS_EXTRA_OPS;
+}
+function updateAlasExtraOpsFor(seg,o,d,t,v){
+  var tbl=seg==='musse'?ALAS_EXTRA_OPS_MUSSE:seg==='hv'?ALAS_EXTRA_OPS_HV:ALAS_EXTRA_OPS;
+  if(!tbl[o])tbl[o]={};
+  if(!tbl[o][d])tbl[o][d]={urbano:0,sub1:0,sub2:0};
+  tbl[o][d][t]=parseInt(v)||0;
+}
+function setClientType(c,ct){state[c].clientType=ct;renderPanel(c);}
+
+function buildAlasTooltip(zone, cat) {
+  var zData = ALAS_COMUNAS[zone];
+  if (!zData) return '';
+  var catMap = {"urbano":"Urbano","sub1":"Suburbano1","sub2":"Suburbano2"};
+  var allEntries = [];
+  if (cat) {
+    // Category hover: show only that category's communes with region labels
+    var entries = zData[catMap[cat]] || [];
+    entries.forEach(function(line) { allEntries.push(line); });
+  } else {
+    // Zone hover: show all communes flat (no category labels), grouped by region
+    var seen = {};
+    ['Urbano','Suburbano1','Suburbano2'].forEach(function(c) {
+      if (zData[c]) {
+        zData[c].forEach(function(line) {
+          if (!seen[line]) { seen[line]=true; allEntries.push(line); }
+        });
+      }
+    });
+  }
+  return allEntries.join('<br>');
+}
+
+function buildAlasTable(c,provider){
+  var sdRaw=getScaleData(c,'alas'),sd=CONFIG_FLAGS['alas']?sdRaw:{scales:[],minOpsFees:[]};
+  var msgFee=BASE_CONFIG[c].courier.messageFee||0,iva=IVA[c],cur=BASE_CONFIG[c].currency,cLabel={cl:'Chile',pe:'Perú',mx:'México'}[c];
+  var types=['urbano','sub1','sub2'];
+  var ct=state[c].clientType||'normal';
+  var rmOnly=ct==='musse'||ct==='hv';
+  var selOrig=rmOnly?'RM':ALAS_ORIGIN;
+  var extraOps=getAlasExtraOps(c);
+  var matrix=ct==='musse'&&provider.musseMatrix?provider.musseMatrix:ct==='hv'&&provider.hvMatrix?provider.hvMatrix:provider.matrix;
+
+  // Origins as columns, destinations as rows
+  var origZones=rmOnly?['RM']:selOrig?[selOrig]:ZONES;
+  var destZones=ZONES;
+
+  // Client selector
+  var clientSel='<div style="display:flex;align-items:center;gap:8px;padding:12px 16px 0;flex-wrap:wrap;">'
+    +'<span style="font-size:12px;color:#666;font-weight:500;">Cliente:</span>'
+    +[{k:'normal',l:'Normal'},{k:'musse',l:'Musse'},{k:'hv',l:'High Value'}].map(function(s){
+      var active=ct===s.k;
+      return'<button onclick="setClientType(\''+c+'\',\''+s.k+'\')"'+' style="padding:4px 14px;font-size:12px;border-radius:20px;border:1px solid '+(active?'#4f46e5':'#e0e0e0')+';background:'+(active?'#ede9fe':'#fff')+';color:'+(active?'#4f46e5':'#555')+';cursor:pointer;font-weight:'+(active?'600':'400')+'">'+s.l+'</button>';
+    }).join('')+'</div>';
+
+  // Origin selector
+  var originSel=rmOnly
+    ?'<div style="padding:12px 16px 0;font-size:12px;color:#666;"><span style="font-weight:500;">Origen:</span> <span style="background:#ede9fe;color:#4f46e5;padding:3px 12px;border-radius:20px;font-weight:600;">RM</span></div>'
+    :'<div style="display:flex;align-items:center;gap:8px;padding:12px 16px 0;flex-wrap:wrap;">'
+    +'<span style="font-size:12px;color:#666;font-weight:500;">Origen:</span>'
+    +ZONES.map(function(z){
+      var isActive=z===selOrig;
+      var tip=buildAlasTooltip(z,null).replace(/"/g,'&quot;');
+      var btn=document.createElement('button');
+      btn.setAttribute('onclick','setAlasOrigin("'+c+'","'+z+'")');
+      btn.setAttribute('onmouseenter','showTip(this,"'+tip+'",event)');
+      btn.setAttribute('onmouseleave','hideTip()');
+      btn.style.cssText='padding:4px 12px;font-size:12px;border:1px solid '+(isActive?'#4f46e5':'#e0e0e0')+';border-radius:20px;background:'+(isActive?'#ede9fe':'#fff')+';color:'+(isActive?'#4f46e5':'#555')+';cursor:pointer;font-weight:'+(isActive?'600':'400')+';transition:all .12s';
+      btn.textContent=z;
+      return btn.outerHTML;
+    }).join('')+'</div>';
+
+  // Metrics — weighted by volume if available, else equal weight
+  var volSrcAlas=ct==='musse'?VOLUME.alas_musse:ct==='hv'?null:VOLUME.alas_normal;
+  var totalAlasVol=0;
+  if(volSrcAlas)origZones.forEach(function(o){destZones.forEach(function(d){totalAlasVol+=(volSrcAlas[o]&&volSrcAlas[o][d])||0;});});
+  var tOps=0,tMg=0,cnt=0;
+  origZones.forEach(function(o){destZones.forEach(function(d){types.forEach(function(t){
+    var cost=matrix[o][d][t];if(!cost)return;
+    var xtraCell=CONFIG_FLAGS['alas-extra']?(extraOps[o]&&extraOps[o][d])||{urbano:0,sub1:0,sub2:0}:{urbano:0,sub1:0,sub2:0};
+    var xtra=xtraCell[t]||0;
+    var w=totalAlasVol>0?(volSrcAlas&&volSrcAlas[o]&&volSrcAlas[o][d]||0):1;
+    if(!CONFIG_FLAGS['alas']){tOps+=xtra/iva*w;tMg+=(cost>0?xtra/cost*100:0)*w;cnt+=w;return;}
+    var r=calcAlasRate(sd.scales,sd.minOpsFees,msgFee,cost,xtra);
+    if(r[1]===null)return;tOps+=r[1]/iva*w;tMg+=r[1]/cost*100*w;cnt+=w;
+  });});});
+  var mh=cnt?metricsHtml(provider.label+(selOrig?' · Origen: '+selOrig:'')+' · '+{normal:'Normal',musse:'Musse',hv:'High Value'}[ct],tOps/cnt,tMg/cnt,cur):'';
+
+  // thead: Destino + Categoría sticky cols, one colspan-4 per origin
+  var subLabels=['Urbano','Sub 1','Sub 2'];
+  var thead='<tr>'
+    +'<th class="sticky-col" rowspan="2" style="min-width:90px;">Destino ↓<br><span style="font-weight:400;font-size:9px;opacity:.7;">Origen →</span></th>'
+    +'<th class="sticky-col2" rowspan="2" style="min-width:72px;">Categoría</th>'
+    +origZones.map(function(o){
+      var tip=buildAlasTooltip(o,null).replace(/"/g,'&quot;');
+      var th=document.createElement('th');
+      th.setAttribute('colspan','4');
+      th.setAttribute('onmouseenter','showTip(this,"'+tip+'",event)');
+      th.setAttribute('onmouseleave','hideTip()');
+      th.style.cssText='cursor:default;text-align:center;min-width:200px;';
+      th.textContent=o;
+      return th.outerHTML;
+    }).join('')+'</tr>'
+    +'<tr>'+origZones.map(function(){
+      return'<th style="font-size:9px;white-space:nowrap;padding:6px 8px;">Tarifa Courier</th>'
+        +'<th style="font-size:9px;white-space:nowrap;padding:6px 8px;">Tarifa Cliente</th>'
+        +'<th style="font-size:9px;white-space:nowrap;padding:6px 8px;">Ops Fee Neto</th>'
+        +'<th style="font-size:9px;white-space:nowrap;padding:6px 8px;">Margen Neto</th>';
+    }).join('')+'</tr>';
+
+  // tbody: rows = destinations (3 sub-rows each), cols = origins
+  var tbody=destZones.map(function(d){
+    var tipD=buildAlasTooltip(d,null).replace(/"/g,'&quot;');
+    return types.map(function(t,ti){
+      var isFirst=ti===0;
+      var isLast=ti===types.length-1;
+      var row='<tr class="'+(isLast?'zone-last-sub':'')+'">';
+      if(isFirst){
+        var tdDest=document.createElement('td');
+        tdDest.setAttribute('rowspan','3');
+        tdDest.setAttribute('onmouseenter','showTip(this,"'+tipD+'",event)');
+        tdDest.setAttribute('onmouseleave','hideTip()');
+        tdDest.className='sticky-col';
+        tdDest.style.cssText='cursor:default;font-weight:600;font-size:12px;color:#333;vertical-align:middle;background:#fff;';
+        tdDest.textContent=d;
+        row+=tdDest.outerHTML;
+      }
+      var tipCat=buildAlasTooltip(d,t).replace(/"/g,'&quot;');
+      var tdCat=document.createElement('td');
+      tdCat.setAttribute('onmouseenter','showTip(this,"'+tipCat+'",event)');
+      tdCat.setAttribute('onmouseleave','hideTip()');
+      tdCat.className='sticky-col2';
+      tdCat.style.cssText='font-size:11px;color:#888;cursor:default;background:#fff;';
+      tdCat.textContent=subLabels[ti];
+      row+=tdCat.outerHTML;
+      origZones.forEach(function(o){
+        var isSelOrig=o===selOrig;
+        var cellBg=isSelOrig?'#f5f3ff':'#fff';
+        var cell=matrix[o][d];
+        var xtraCell=CONFIG_FLAGS['alas-extra']?(extraOps[o]&&extraOps[o][d])||{urbano:0,sub1:0,sub2:0}:{urbano:0,sub1:0,sub2:0};
+        var xtra=xtraCell[t]||0;
+        var rawCost=cell[t];
+        var cv=(function(){
+          if(VIEW_MODE==='volumen'){
+            var volSrc=ct==='musse'?VOLUME.alas_musse:ct==='hv'?null:VOLUME.alas_normal;
+            var v=volSrc?(volSrc[o]&&volSrc[o][d])||0:0;
+            return{mode:'vol',val:v};
+          }
+          if(!rawCost)return{c:'—',cl:'—',ops:'—',mg:null};
+          if(!CONFIG_FLAGS['alas'])return{c:fmt(rawCost,'CLP'),cl:fmt(rawCost+xtra,'CLP'),ops:fmt(xtra/iva,'CLP'),mg:rawCost>0?xtra/rawCost*100:0};
+          var r=calcAlasRate(sd.scales,sd.minOpsFees,msgFee,rawCost,xtra);
+          if(r[0]===null)return{c:fmt(rawCost,'CLP'),cl:'—',ops:'—',mg:null};
+          return{c:fmt(rawCost,'CLP'),cl:fmt(r[0],'CLP'),ops:fmt(r[1]/iva,'CLP'),mg:rawCost>0?r[1]/rawCost*100:0};
+        })();
+        if(VIEW_MODE==='volumen'){
+          // show volume only once per origin-dest cell (on first sub-row), span 4 cols
+          var volCell=ti===0?'<td colspan="4" rowspan="3" style="text-align:center;vertical-align:middle;background:'+cellBg+';">'+fmtVol(cv.val,true)+'</td>':'';
+          row+=volCell;
+        } else {
+        row+='<td style="text-align:right;padding:7px 10px;background:'+cellBg+';">'+cv.c+'</td>'
+          +'<td style="text-align:right;padding:7px 10px;background:'+cellBg+';">'+cv.cl+'</td>'
+          +'<td style="text-align:right;padding:7px 10px;background:'+cellBg+';">'+cv.ops+'</td>'
+          +'<td style="text-align:center;padding:7px 10px;background:'+cellBg+';">'+mgPill(cv.mg)+'</td>';
+        }
+      });
+      return row+'</tr>';
+    }).join('');
+  }).join('');
+
+  return viewToggleHtml()+mh
+    +'<div class="table-card"><div class="table-header"><span class="table-title">'+cLabel+' · Courier · '+provider.label+'</span><span class="badge">'+(VIEW_MODE==='volumen'?'Pedidos':'CLP')+'</span></div>'
+    +clientSel
+    +originSel
+    +'<div class="matrix-wrap" style="margin-top:12px;"><table><thead>'+thead+'</thead><tbody>'+tbody+'</tbody></table></div></div>';
+}
+function setAlasOrigin(c, zone) {
+  ALAS_ORIGIN = (ALAS_ORIGIN === zone) ? null : zone;
+  renderPanel(c);
+}
+
+// Tooltip
+var _tipEl = null;
+function showTip(anchor, html, evt) {
+  if (!html) return;
+  hideTip();
+  var el = document.createElement('div');
+  el.id = '_alastip';
+  el.innerHTML = html;
+  el.style.cssText = 'position:fixed;background:#1a1a1a;color:#fff;font-size:11px;line-height:1.6;padding:10px 14px;border-radius:8px;max-width:340px;z-index:9999;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,0.3);';
+  document.body.appendChild(el);
+  _tipEl = el;
+  positionTip(evt);
+}
+function positionTip(evt) {
+  if (!_tipEl) return;
+  var x = evt.clientX + 14, y = evt.clientY + 14;
+  if (x + 360 > window.innerWidth) x = evt.clientX - 360;
+  if (y + _tipEl.offsetHeight + 20 > window.innerHeight) y = evt.clientY - _tipEl.offsetHeight - 10;
+  _tipEl.style.left = x + 'px';
+  _tipEl.style.top = y + 'px';
+}
+function hideTip() {
+  if (_tipEl) { _tipEl.remove(); _tipEl = null; }
+}
+document.addEventListener('mousemove', function(e){ if(_tipEl) positionTip(e); });
+
+function buildFaztTier(c,provider,tier){
+  var at=tier||'t1',sdRaw=getScaleData(c,'fazt',at),sd=CONFIG_FLAGS['fazt']?sdRaw:{scales:[],minOpsFees:[]};
+  var sup=getFaztSupuestos(c),msgFee=BASE_CONFIG[c].courier.messageFee||0,iva=IVA[c],cur=BASE_CONFIG[c].currency,cLabel={cl:'Chile',pe:'Perú',mx:'México'}[c];
+  var tOps=0,tMg=0,totW=0;
+  var tbody;
+  if(VIEW_MODE==='volumen'){
+    tbody=provider.destinations.map(function(d){
+      var v=VOLUME.fazt_t1[d.comuna]||0;
+      return'<tr><td>'+d.comuna+'</td><td style="text-align:center;">'+fmtVol(v,true)+'</td></tr>';
+    }).join('');
+    return viewToggleHtml()+'<div class="tier-note">Tier '+at[1]+' — '+TIER_NOTES[at]+'</div><div class="table-card"><div class="table-header"><span class="table-title">'+cLabel+' · Courier · Fazt · Tier '+at[1]+'</span><span class="badge">Pedidos</span></div><div style="padding:6px 16px 2px;font-size:12px;color:#888;">Origen: RM</div><div class="table-wrap"><table><thead><tr><th>Destino</th><th>Pedidos</th></tr></thead><tbody>'+tbody+'</tbody></table></div></div>';
+  }
+  var totalFaztVol=Object.values(VOLUME.fazt_t1).reduce(function(a,b){return a+b;},0);
+  tbody=provider.destinations.map(function(d){
+    var cv=cellVals(sd.scales,sd.minOpsFees,msgFee,iva,d.cost);
+    var r=calcClientRate(sd.scales,sd.minOpsFees,msgFee,d.cost);
+    var w=totalFaztVol>0?(VOLUME.fazt_t1[d.comuna]||0):(sup[d.comuna]||0);
+    if(r[1]!==null&&w>0){tOps+=(r[1]/iva)*w;tMg+=(r[1]/d.cost*100)*w;totW+=w;}
+    return'<tr><td>'+d.comuna+'</td><td>'+cv.c+'</td><td>'+cv.cl+'</td><td>'+cv.ops+'</td><td>'+mgPill(cv.mg)+'</td></tr>';
+  }).join('');
+  var avgOps=totW>0?tOps/totW:null,avgMg=totW>0?tMg/totW:null;
+  var mHtml=avgOps!==null?metricsHtml('Fazt · Tier '+at[1],avgOps,avgMg,cur):'';
+  return viewToggleHtml()+mHtml+'<div class="tier-note">Tier '+at[1]+' — '+TIER_NOTES[at]+'</div><div class="table-card"><div class="table-header"><span class="table-title">'+cLabel+' · Courier · Fazt · Tier '+at[1]+'</span><span class="badge">'+cur+'</span></div><div style="padding:6px 16px 2px;font-size:12px;color:#888;">Origen: RM</div><div class="table-wrap"><table><thead><tr><th>Destino</th><th>Tarifa courier</th><th>Tarifa cliente</th><th>Ops Fee (Neto)</th><th>% Margen</th></tr></thead><tbody>'+tbody+'</tbody></table></div></div>';
+}
+
+
+// ── COMUNAS ────────────────────────────────────────────────────────
+var COMUNAS_DATA = [
+  {comuna:"Arica",region:"Arica y Parinacota",zonaAlas:"Norte Ext",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"Camarones",region:"Arica y Parinacota",zonaAlas:"",catAlas:"",fazt:false,alas:false},
+  {comuna:"General Lagos",region:"Arica y Parinacota",zonaAlas:"",catAlas:"",fazt:false,alas:false},
+  {comuna:"Putre",region:"Arica y Parinacota",zonaAlas:"",catAlas:"",fazt:false,alas:false},
+  {comuna:"Iquique",region:"Tarapacá",zonaAlas:"Norte Ext",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"Pozo Almonte",region:"Tarapacá",zonaAlas:"Norte Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Camiña",region:"Tarapacá",zonaAlas:"",catAlas:"",fazt:false,alas:false},
+  {comuna:"Alto Hospicio",region:"Tarapacá",zonaAlas:"Norte Ext",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Colchane",region:"Tarapacá",zonaAlas:"",catAlas:"",fazt:false,alas:false},
+  {comuna:"Pica",region:"Tarapacá",zonaAlas:"Norte Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Huara",region:"Tarapacá",zonaAlas:"Norte Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Antofagasta",region:"Antofagasta",zonaAlas:"Norte G",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"Mejillones",region:"Antofagasta",zonaAlas:"Norte G",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Sierra Gorda",region:"Antofagasta",zonaAlas:"Norte G",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Taltal",region:"Antofagasta",zonaAlas:"Norte G",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Ollagüe",region:"Antofagasta",zonaAlas:"",catAlas:"",fazt:false,alas:false},
+  {comuna:"María Elena",region:"Antofagasta",zonaAlas:"Norte G",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Tocopilla",region:"Antofagasta",zonaAlas:"Norte G",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Calama",region:"Antofagasta",zonaAlas:"Norte G",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"San Pedro De Atacama",region:"Antofagasta",zonaAlas:"Norte G",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Chañaral",region:"Atacama",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Diego De Almagro",region:"Atacama",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Caldera",region:"Atacama",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Copiapó",region:"Atacama",zonaAlas:"Norte",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"Tierra Amarilla",region:"Atacama",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Alto Del Carmen",region:"Atacama",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Freirina",region:"Atacama",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Huasco",region:"Atacama",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Vallenar",region:"Atacama",zonaAlas:"Norte",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Canela",region:"Coquimbo",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Illapel",region:"Coquimbo",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Los Vilos",region:"Coquimbo",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Salamanca",region:"Coquimbo",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Andacollo",region:"Coquimbo",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Coquimbo",region:"Coquimbo",zonaAlas:"Norte",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"La Higuera",region:"Coquimbo",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Vicuña",region:"Coquimbo",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Combarbalá",region:"Coquimbo",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Monte Patria",region:"Coquimbo",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Punitaqui",region:"Coquimbo",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Ovalle",region:"Coquimbo",zonaAlas:"Norte",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Río Hurtado",region:"Coquimbo",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Paiguano",region:"Coquimbo",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"La Serena",region:"Coquimbo",zonaAlas:"Norte",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"La Calera",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Panquehue",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Los Andes",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Rinconada",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"San Esteban",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Cabildo",region:"Valparaíso",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"La Ligua",region:"Valparaíso",zonaAlas:"Norte",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Petorca",region:"Valparaíso",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Zapallar",region:"Valparaíso",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Hijuelas",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Nogales",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Quillota",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Cartagena",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"El Tabo",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"San Antonio",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Santo Domingo",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Catemu",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Putaendo",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"San Felipe",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"El Quisco",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Santa María",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Casablanca",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Concón",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 1",fazt:true,alas:true},
+  {comuna:"Puchuncaví",region:"Valparaíso",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Quintero",region:"Valparaíso",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Valparaíso",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Viña Del Mar",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Olmué",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Calle Larga",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Isla De Pascua",region:"Valparaíso",zonaAlas:"",catAlas:"",fazt:false,alas:false},
+  {comuna:"Quilpué",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 1",fazt:true,alas:true},
+  {comuna:"Villa Alemana",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 1",fazt:true,alas:true},
+  {comuna:"Limache",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Juan Fernández",region:"Valparaíso",zonaAlas:"",catAlas:"",fazt:false,alas:false},
+  {comuna:"Llaillay",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"La Cruz",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Papudo",region:"Valparaíso",zonaAlas:"Norte",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Algarrobo",region:"Valparaíso",zonaAlas:"Centro",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"San José De Maipo",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"San Bernardo",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"María Pinto",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"San Pedro",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Independencia",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"La Florida",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Lo Barnechea",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Lo Espejo",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"El Monte",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Isla De Maipo",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Talagante",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Lo Prado",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Pedro Aguirre Cerda",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Pudahuel",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"San Joaquín",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"San Ramón",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Colina",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Sub 1",fazt:true,alas:true},
+  {comuna:"Lampa",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Tiltil",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Pirque",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Puente Alto",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Buin",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Paine",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Alhué",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Curacaví",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Cerrillos",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Calera De Tango",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Cerro Navia",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Conchalí",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"El Bosque",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Providencia",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Peñalolén",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Quilicura",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"San Miguel",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Vitacura",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Padre Hurtado",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Sub 1",fazt:true,alas:true},
+  {comuna:"Quinta Normal",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Recoleta",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Renca",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Santiago Centro",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"La Cisterna",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"La Granja",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Huechuraba",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"La Pintana",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"La Reina",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Las Condes",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Macul",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Maipú",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Ñuñoa",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Peñaflor",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Estación Central",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Urbano",fazt:true,alas:true},
+  {comuna:"Melipilla",region:"Metropolitana de Santiago",zonaAlas:"RM",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"San Vicente De Tagua Tagua",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Codegua",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Coinco",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Coltauco",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Las Cabras",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Machalí",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Malloa",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Peumo",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Pichidegua",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Quinta De Tilcoco",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Rancagua",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"Rengo",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Requínoa",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Mostazal",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"La Estrella",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Litueche",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Navidad",region:"O'Higgins",zonaAlas:"Centro",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Paredones",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Pichilemu",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Chépica",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Chimbarongo",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Lolol",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Nancagua",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Palmilla",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Peralillo",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Placilla",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Pumanque",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"San Fernando",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Santa Cruz",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Doñihue",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Olivar",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Graneros",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Marchihue",region:"O'Higgins",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Chanco",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Curicó",region:"Maule",zonaAlas:"Sur 1",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"Cauquenes",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Hualañé",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Licantén",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Molina",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Rauco",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Sagrada Familia",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Teno",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Vichuquén",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Colbún",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Linares",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Longaví",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Parral",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Retiro",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"San Javier",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Villa Alegre",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Yerbas Buenas",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Constitución",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Curepto",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Empedrado",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Maule",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Pelarco",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Pencahue",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Río Claro",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"San Clemente",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"San Rafael",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Talca",region:"Maule",zonaAlas:"Sur 1",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"Pelluhue",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Romeral",region:"Maule",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Bulnes",region:"Ñuble",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Chillán",region:"Ñuble",zonaAlas:"Sur 1",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"Chillán Viejo",region:"Ñuble",zonaAlas:"Sur 1",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Cobquecura",region:"Ñuble",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Coelemu",region:"Ñuble",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"El Carmen",region:"Ñuble",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Ninhue",region:"Ñuble",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Ñiquén",region:"Ñuble",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Pemuco",region:"Ñuble",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Pinto",region:"Ñuble",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Portezuelo",region:"Ñuble",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Quillón",region:"Ñuble",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Quirihue",region:"Ñuble",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Ranquil",region:"Ñuble",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"San Carlos",region:"Ñuble",zonaAlas:"Sur 1",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"San Fabián",region:"Ñuble",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"San Ignacio",region:"Ñuble",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"San Nicolás",region:"Ñuble",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Treguaco",region:"Ñuble",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Yungay",region:"Ñuble",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Coihueco",region:"Ñuble",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Mulchén",region:"Biobío",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Nacimiento",region:"Biobío",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Negrete",region:"Biobío",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Quilaco",region:"Biobío",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Quilleco",region:"Biobío",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"San Rosendo",region:"Biobío",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Santa Bárbara",region:"Biobío",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Tucapel",region:"Biobío",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Yumbel",region:"Biobío",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Concepción",region:"Biobío",zonaAlas:"Sur 1",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"Coronel",region:"Biobío",zonaAlas:"Sur 1",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Florida",region:"Biobío",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Hualpén",region:"Biobío",zonaAlas:"Sur 1",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Hualqui",region:"Biobío",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Lota",region:"Biobío",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Penco",region:"Biobío",zonaAlas:"Sur 1",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Santa Juana",region:"Biobío",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Talcahuano",region:"Biobío",zonaAlas:"Sur 1",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"Tomé",region:"Biobío",zonaAlas:"Sur 1",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Chiguayante",region:"Biobío",zonaAlas:"Sur 1",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"San Pedro De La Paz",region:"Biobío",zonaAlas:"Sur 1",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"Arauco",region:"Biobío",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Cañete",region:"Biobío",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Contulmo",region:"Biobío",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Curanilahue",region:"Biobío",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Lebu",region:"Biobío",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Los Alamos",region:"Biobío",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Tirúa",region:"Biobío",zonaAlas:"Sur 1",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Alto Biobío",region:"Biobío",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Antuco",region:"Biobío",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Cabrero",region:"Biobío",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Laja",region:"Biobío",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Los Angeles",region:"Biobío",zonaAlas:"Sur 2",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"Lonquimay",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Ercilla",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Los Sauces",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Lumaco",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Purén",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Renaico",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Traiguén",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Victoria",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Loncoche",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Melipeuco",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Nueva Imperial",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Padre Las Casas",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Perquenco",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Pitrufquén",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Pucón",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Saavedra",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Temuco",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"Teodoro Schmidt",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Toltén",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Vilcún",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Villarrica",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Angol",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Collipulli",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Curacautín",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Carahue",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Cholchol",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Cunco",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Curarrehue",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Freire",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Galvarino",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Gorbea",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Lautaro",region:"Araucanía",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Corral",region:"Los Ríos",zonaAlas:"Sur 2",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Futrono",region:"Los Ríos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"La Unión",region:"Los Ríos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Lago Ranco",region:"Los Ríos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Lanco",region:"Los Ríos",zonaAlas:"Sur 2",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Los Lagos",region:"Los Ríos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Máfil",region:"Los Ríos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Mariquina",region:"Los Ríos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Paillaco",region:"Los Ríos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Panguipulli",region:"Los Ríos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Río Bueno",region:"Los Ríos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Valdivia",region:"Los Ríos",zonaAlas:"Sur 2",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"Castro",region:"Los Lagos",zonaAlas:"Sur 2 Ext",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"Chonchi",region:"Los Lagos",zonaAlas:"Sur 2 Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Curaco De Vélez",region:"Los Lagos",zonaAlas:"Sur 2 Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Dalcahue",region:"Los Lagos",zonaAlas:"Sur 2 Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Puqueldón",region:"Los Lagos",zonaAlas:"Sur 2 Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Queilén",region:"Los Lagos",zonaAlas:"Sur 2 Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Quellón",region:"Los Lagos",zonaAlas:"Sur 2 Ext",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Quemchi",region:"Los Lagos",zonaAlas:"Sur 2 Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Quinchao",region:"Los Lagos",zonaAlas:"Sur 2 Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Calbuco",region:"Los Lagos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Cochamó",region:"Los Lagos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Fresia",region:"Los Lagos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Frutillar",region:"Los Lagos",zonaAlas:"Sur 2",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Llanquihue",region:"Los Lagos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Los Muermos",region:"Los Lagos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Maullín",region:"Los Lagos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Puerto Montt",region:"Los Lagos",zonaAlas:"Sur 2",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"Puerto Varas",region:"Los Lagos",zonaAlas:"Sur 2",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"Osorno",region:"Los Lagos",zonaAlas:"Sur 2",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"Puerto Octay",region:"Los Lagos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Purranque",region:"Los Lagos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Puyehue",region:"Los Lagos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Río Negro",region:"Los Lagos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"San Juan De La Costa",region:"Los Lagos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"San Pablo",region:"Los Lagos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Chaitén",region:"Los Lagos",zonaAlas:"Sur 2 Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Hualaihué",region:"Los Lagos",zonaAlas:"Sur 2",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Palena",region:"Los Lagos",zonaAlas:"Sur 2 Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Ancud",region:"Los Lagos",zonaAlas:"Sur 2 Ext",catAlas:"Sub 1",fazt:false,alas:true},
+  {comuna:"Futaleufú",region:"Los Lagos",zonaAlas:"Sur 2 Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"O'Higgins",region:"Aysén",zonaAlas:"",catAlas:"",fazt:false,alas:false},
+  {comuna:"Río Ibáñez",region:"Aysén",zonaAlas:"Sur 2 Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Chile Chico",region:"Aysén",zonaAlas:"Sur 2 Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Lago Verde",region:"Aysén",zonaAlas:"Sur 2 Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Tortel",region:"Aysén",zonaAlas:"Sur 2 Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Cochrane",region:"Aysén",zonaAlas:"Sur 2 Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Guaitecas",region:"Aysén",zonaAlas:"Sur 2 Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Cisnes",region:"Aysén",zonaAlas:"Sur 2 Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Coihaique",region:"Aysén",zonaAlas:"Sur 2 Ext",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"Aisén",region:"Aysén",zonaAlas:"Sur 2 Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Antártica",region:"Magallanes",zonaAlas:"",catAlas:"",fazt:false,alas:false},
+  {comuna:"Laguna Blanca",region:"Magallanes",zonaAlas:"",catAlas:"",fazt:false,alas:false},
+  {comuna:"San Gregorio",region:"Magallanes",zonaAlas:"",catAlas:"",fazt:false,alas:false},
+  {comuna:"Timaukel",region:"Magallanes",zonaAlas:"",catAlas:"",fazt:false,alas:false},
+  {comuna:"Porvenir",region:"Magallanes",zonaAlas:"Sur 2 Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Primavera",region:"Magallanes",zonaAlas:"",catAlas:"",fazt:false,alas:false},
+  {comuna:"Cabo De Hornos",region:"Magallanes",zonaAlas:"Sur 2 Ext",catAlas:"Sub 2",fazt:false,alas:true},
+  {comuna:"Río Verde",region:"Magallanes",zonaAlas:"",catAlas:"",fazt:false,alas:false},
+  {comuna:"Torres Del Paine",region:"Magallanes",zonaAlas:"",catAlas:"",fazt:false,alas:false},
+  {comuna:"Punta Arenas",region:"Magallanes",zonaAlas:"Sur 2 Ext",catAlas:"Urbano",fazt:false,alas:true},
+  {comuna:"Puerto Natales",region:"Magallanes",zonaAlas:"Sur 2 Ext",catAlas:"Sub 2",fazt:false,alas:true}
+];
+
+var COMUNAS_REGION_FILTER = {cl:'all',pe:'all',mx:'all'};
+function setComunasRegionIdx(c,ri){
+  var regions=['Arica y Parinacota','Tarapacá','Antofagasta','Atacama','Coquimbo','Valparaíso','Metropolitana de Santiago',"O'Higgins",'Maule','Ñuble','Biobío','Araucanía','Los Ríos','Los Lagos','Aysén','Magallanes'];
+  setComunasRegion(c,regions[ri]);
+}
+function setComunasRegion(c,r){COMUNAS_REGION_FILTER[c]=r;renderPanel(c);}
+
+function buildComunasContent(c){
+  if(c!=='cl')return'<div style="padding:2rem;color:#bbb;font-size:13px;">Solo disponible para Chile</div>';
+  var filter=COMUNAS_REGION_FILTER[c]||'all';
+  var regions=['Arica y Parinacota','Tarapac\u00e1','Antofagasta','Atacama','Coquimbo','Valpara\u00edso','Metropolitana de Santiago',"O'Higgins",'Maule','\u00d1uble','Biob\u00edo','Araucan\u00eda','Los R\u00edos','Los Lagos','Ays\u00e9n','Magallanes'];
+  var rows=COMUNAS_DATA.filter(function(d){return filter==='all'||d.region===filter;});
+  var regionSel='<div style="display:flex;align-items:center;gap:6px;padding:14px 20px 12px;flex-wrap:wrap;border-bottom:1px solid #f0f0f0;">'
+    +'<span style="font-size:12px;color:#666;font-weight:500;margin-right:2px;">Regi\u00f3n:</span>'
+    +'<button onclick="setComunasRegion(\''+c+'\',\'all\')" style="padding:3px 12px;font-size:11px;border-radius:20px;border:1px solid '+(filter==='all'?'#4f46e5':'#e0e0e0')+';background:'+(filter==='all'?'#ede9fe':'#fff')+';color:'+(filter==='all'?'#4f46e5':'#555')+';cursor:pointer;font-weight:'+(filter==='all'?'600':'400')+'">Todas</button>'
+    +regions.map(function(r,ri){var a=filter===r;return'<button onclick="setComunasRegionIdx(\''+c+'\','+ri+')" style="padding:3px 12px;font-size:11px;border-radius:20px;border:1px solid '+(a?'#4f46e5':'#e0e0e0')+';background:'+(a?'#ede9fe':'#fff')+';color:'+(a?'#4f46e5':'#555')+';cursor:pointer;white-space:nowrap;font-weight:'+(a?'600':'400')+';">'+r+'</button>';}).join('')
+    +'</div>';
+  function boolBadge(v){return v?'<span style="display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600;background:#dcfce7;color:#166534;">S\u00ed</span>':'<span style="display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600;background:#f3f4f6;color:#9ca3af;">No</span>';}
+  var thead='<tr><th style="text-align:left;padding-left:16px;">Comuna</th><th style="text-align:left;">Regi\u00f3n</th><th>Zona Alas</th><th>Categor\u00eda Alas</th><th>Fazt</th><th>Alas</th></tr>';
+  var tbody=rows.map(function(d){
+    var zb=d.zonaAlas?'<span style="display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:500;background:#ede9fe;color:#4f46e5;">'+d.zonaAlas+'</span>':'<span style="color:#ccc;">\u2014</span>';
+    var cb=d.catAlas?'<span style="display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:500;background:#f0f4ff;color:#3730a3;">'+d.catAlas+'</span>':'<span style="color:#ccc;">\u2014</span>';
+    return'<tr><td style="text-align:left;padding-left:16px;font-weight:500;color:#1a1a1a;">'+d.comuna+'</td><td style="text-align:left;color:#666;font-size:12px;">'+d.region+'</td><td style="text-align:center;">'+zb+'</td><td style="text-align:center;">'+cb+'</td><td style="text-align:center;">'+boolBadge(d.fazt)+'</td><td style="text-align:center;">'+boolBadge(d.alas)+'</td></tr>';
+  }).join('');
+  return'<div class="table-card">'+regionSel+'<div style="padding:10px 20px 0;font-size:12px;color:#888;">'+rows.length+' comunas'+(filter!=='all'?' en '+filter:' en Chile')+'</div><div class="table-wrap" style="margin-top:8px;"><table><thead>'+thead+'</thead><tbody>'+tbody+'</tbody></table></div></div>';
+}
+function renderPanel(c){
+  var s=state[c];var content='';
+  if(s.section==='config'){
+    if(s.dispatch==='express'&&s.config==='scales')content=buildExpressScalesContent(c);
+    else if(s.dispatch==='express'&&s.config==='supuestos')content=buildSupuestosContent(c);
+    else if(s.dispatch==='courier'&&s.config==='scales')content=buildCourierScaleContent(c,s.courierScaleKey,s.configTier);
+    else if(s.dispatch==='courier'&&s.config==='alas-extra')content=buildAlasExtraOpsContent(c);
+    else if(s.dispatch==='courier'&&s.config==='fazt-supuestos')content=buildFaztSupuestosContent(c);
+    else if(s.dispatch==='courier'&&s.config==='blue-extra')content=buildBlueExtraOpsContent(c,s.courierScaleKey);
+    else if(s.dispatch==='comunas')content=buildComunasContent(c);
+    else content='<div style="padding:2rem;color:#bbb;font-size:13px;">Selecciona una opción del menú</div>';
+  } else if(s.section==='tarifas'){
+    if(s.dispatch==='express')content=buildExpressTable(c,s.vehicle);
+    else if(s.dispatch==='courier'){
+      var provider=BASE_CONFIG[c].courier.providers[s.courierProvider];
+      if(!provider)content='';
+      else if(provider.type==='fazt')content=buildFaztTier(c,provider,s.faztView)+buildCourierNotes(c,s.courierProvider);
+      else if(provider.type==='bluexp2'){
+        var bv=s.blueView||'blue';
+        if(bv==='blue')content=buildBluexpTable(c,provider.rates,provider.label1,provider.scaleKey1)+buildCourierNotes(c,s.courierProvider);
+        else content=buildBluexpTable(c,provider.rates2step,provider.label2,provider.scaleKey2)+buildCourierNotes(c,s.courierProvider);
+      }
+      else content=buildAlasTable(c,provider)+buildCourierNotes(c,s.courierProvider);
+    }
+  } else {
+    content='<div style="padding:2rem;color:#bbb;font-size:13px;">Selecciona una opción del menú</div>';
+  }
+  document.getElementById(c).innerHTML='<div class="layout">'+buildSidebar(c)+'<div class="content">'+content+'</div></div>';
+}
+
+function updateExpMOF(c,n,i,v){var o=getExpressMinOpsFees(c);if(!o[n])o[n]=getExpressScales(c).map(function(){return 0;});o[n][i]=parseInt(v)||0;saveExpressMinOpsFees(c,o);renderPanel(c);}
+function addExpScale(c){var inp=document.getElementById('nesc-'+c);var val=parseInt(inp.value);if(!val||isNaN(val))return;var sc=getExpressScales(c),mo=getExpressMinOpsFees(c);var idx=sc.findIndex(function(s){return s>val;});if(idx===-1){sc.push(val);Object.keys(mo).forEach(function(k){if(!mo[k])mo[k]=[];mo[k].push(0);});}else{sc.splice(idx,0,val);Object.keys(mo).forEach(function(k){if(!mo[k])mo[k]=[];mo[k].splice(idx,0,0);});}saveExpressScales(c,sc);saveExpressMinOpsFees(c,mo);inp.value='';renderPanel(c);}
+function delExpScale(c,i){var sc=getExpressScales(c),mo=getExpressMinOpsFees(c);sc.splice(i,1);Object.keys(mo).forEach(function(k){if(mo[k])mo[k].splice(i,1);});saveExpressScales(c,sc);saveExpressMinOpsFees(c,mo);renderPanel(c);}
+function resetExp(c){delete editState[c].expressScales;delete editState[c].expressMinOpsFees;renderPanel(c);}
+function updateCMOF(c,ck,tier,i,v){var cfg=getCourierScaleConfig(c);var t=cfg[ck].tiers?cfg[ck].tiers[tier]:cfg[ck];t.minOpsFees[i]=parseInt(v)||0;saveCourierScaleConfig(c,cfg);renderPanel(c);}
+function addCScale(c,ck,tier){var cfg=getCourierScaleConfig(c);var t=cfg[ck].tiers?cfg[ck].tiers[tier]:cfg[ck];var inp=document.getElementById('ncsc-'+c+'-'+ck+'-'+tier);var val=parseInt(inp.value);if(!val||isNaN(val))return;var idx=t.scales.findIndex(function(s){return s>val;});if(idx===-1){t.scales.push(val);t.minOpsFees.push(0);}else{t.scales.splice(idx,0,val);t.minOpsFees.splice(idx,0,0);}saveCourierScaleConfig(c,cfg);inp.value='';renderPanel(c);}
+function delCScale(c,ck,tier,i){var cfg=getCourierScaleConfig(c);var t=cfg[ck].tiers?cfg[ck].tiers[tier]:cfg[ck];t.scales.splice(i,1);t.minOpsFees.splice(i,1);saveCourierScaleConfig(c,cfg);renderPanel(c);}
+function resetCourier(c){delete editState[c].courierScaleConfig;renderPanel(c);}
+function updateFaztSup(c,comuna,v){var sup=getFaztSupuestos(c);sup[comuna]=parseFloat(v)||0;saveFaztSupuestos(c,sup);renderPanel(c);}
+
+function showCountry(c,el){
+  document.querySelectorAll('.ctab').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+  el.classList.add('active');document.getElementById(c).classList.add('active');
+}
+
+renderPanel('cl');renderPanel('pe');renderPanel('mx');
+</script>
+</body>
+</html>
